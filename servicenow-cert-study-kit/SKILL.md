@@ -1,0 +1,105 @@
+---
+name: "servicenow-cert-study-kit"
+description: "Build a shareable ServiceNow certification study kit: a researched written guide plus a synced narrated audiobook. Use for any cert study guide, exam prep or audiobook request (CSA, CAD, CIS-*)."
+---
+
+# ServiceNow certification study kit
+
+Produce, for one certification exam, a written study guide and a narrated audiobook that mirror each other section for section. The kit must be shareable with other learners: neutral voice, no personal details, no practice-question content.
+
+## Deliverables and naming
+
+Use the official exam code (`CSA`, `CAD`, `CIS-ITSM`, `CIS-CSM`, `CIS-Discovery`, `CIS-SM`, `CIS-HAM`, `CIS-SPM`, ...):
+
+| File | What it is |
+|---|---|
+| `<CODE>-Study-Guide.md` | Written guide, sections `## §1` ... `## §N` |
+| `<CODE>-Study-Guide-Audiobook-<Voice>.mp3` | Narration. **Part N in the audio = §N in the guide**, same titles, same order |
+| `<CODE>-Study-Guide-Audiobook-Script.txt` | The narration text (identical for every voice) |
+
+Voice suffix is the voice's first name: `-Andrew` (male, default) or `-Ava` (female). When several kits are delivered together, add a `README.md` (template at the end) and zip everything.
+
+## Workflow
+
+1. **Confirm scope.** Which exam, which voices (default: Andrew), and whether the user has practice question banks. Banks may be used only to see *which topics* are tested; never reproduce questions, answer options or answer keys.
+2. **Research before writing.** Do not open any file-format or writing step until the material is in hand.
+   - Current official blueprint: domains and weights, question count, duration, delivery, required course, release. Prefer servicenow.com, docs.servicenow.com, learning.servicenow.com / ServiceNow University, ServiceNow Community. Cross-check weights with two independent prep summaries and record which facts were verified on an official page.
+   - Exam logistics as of late 2025: exams are booked through ServiceNow University and delivered by Pearson VUE (test centre or OnVUE); vouchers were replaced by eligibility through the required course; 90-day window after registration; retake waits 3 days / 30 days / 6 months. Verify before stating prices.
+   - Product behaviour: 8–15 docs.servicenow.com fetches on the highest-weighted topics (state models, roles, tables, properties, order of operations). If a local ServiceNow knowledge base or skill is available, cross-check against it, but trust docs over notes.
+   - Never use exam dump sites as sources, and do not recommend them.
+3. **Write the guide** (7,000–11,000 words, markdown). Structure: §1 exam facts and blueprint → domain-ordered sections weighted like the blueprint, mechanism explanations with the tables, roles, properties and sequences the exam tests → a "commonly confused pairs" section → a rapid-fire recall section → exam-day strategy and resources. Header line states it is built from the official blueprint, ServiceNow documentation and the fundamentals course material. Tables, bold key terms, `Trap:` callouts and mnemonics are welcome. Only state facts you are confident of; no invented numbers. Write long files in chunks.
+4. **Write the narration script** from the finished guide (8,000–11,000 words ≈ 55–75 min). See *Narration style*.
+5. **Verify sync**: `grep -c '^## §' guide.md` must equal `grep -c '^Part [a-z-]*\.' script.txt`, titles matching in order.
+6. **Generate the audio** with the pipeline below, one run per voice.
+7. **Final checks** (see *QA*), then deliver the files and a short summary that says which exam facts were verified officially and which were not.
+
+## Shareable-content rules
+
+- No learner names, employers, projects, study history ("you passed X", "your misses", "attempt nine"), and no references to other kits in a series. Generic second person ("you") is fine. No sign-offs in another language.
+- No question-bank framing: no "choose three", "asked twice", "the bank says", "distractors/rejects are...". State the knowledge as plain facts and contrasts.
+- Disagreements between sources become a "commonly confused points" section that gives the documented answer and the reason. Never "play the bank in front of you".
+- Generic exam technique is fine (multi-selects state the count, watch negatives, the exam prefers the textbook course answer over real-world habits).
+- Resources: official course on ServiceNow University, the exam specification page, docs, release notes, developer site, Community. Practice tests may be mentioned as a wording drill; dump sites may not.
+
+## Narration style
+
+- Written for the ear: conversational, mechanism-and-story, no markdown, no tables, no bullet characters, no digits that would be read oddly (write numbers as words; version numbers and ports as spoken: "four four three").
+- Each part begins on its own paragraph: `Part one. Exam facts and blueprint.` (number in words). Keep paragraphs under ~150 words so chunking lands on natural pauses.
+- Spell acronyms that TTS mangles with spaces: `C I`, `A C L`, `S N M P`, `W M I`, `M L`. Well-known ones read fine as-is: CMDB, ITSM, CSM, CSA, CAD, SLA, REST, MID, PDI. Underscored names are spoken: `mid underscore server`.
+- Opening paragraph: neutral welcome, name the exam, explain that Part N = section N, state the sources sentence, say how many parts. Closing: neutral strategy, then a final line `End of the <CODE> study guide audiobook.`
+- Shorter sentences sound more natural on every engine; break comma chains.
+
+## Audio pipeline (edge-tts, free)
+
+Setup (once per machine):
+```bash
+pip install -q edge-tts --break-system-packages
+pip install -q --force-reinstall certifi --break-system-packages
+# Behind a TLS-inspecting proxy, append its CA bundle to certifi or edge-tts fails silently.
+# Set CA to your proxy's bundle; /root/.ccr/ca-bundle.crt is where Claude's cloud sandbox keeps one.
+CA=/root/.ccr/ca-bundle.crt
+[ -f "$CA" ] && { C=$(python3 -c "import certifi;print(certifi.where())"); printf '\n' >> "$C"; cat "$CA" >> "$C"; printf '\n' >> "$C"; }
+# Smoke test:
+edge-tts --voice en-US-AndrewMultilingualNeural --rate=+4% --text "Voice check." --write-media t.mp3 && ffprobe -v error -show_entries format=duration -of csv=p=0 t.mp3
+```
+
+Run the bundled script: `TTS_VOICE=<voice> python3 scripts/make_audio.py script.txt out.mp3 <seconds budget>` (path relative to this skill's folder; needs `ffmpeg` and `ffprobe` on PATH). It splits on part boundaries and ~450-word chunks, renders three at a time with retries, validates each chunk's duration against its word count, is resumable (rerun to finish segments listed under `REMAINING`), and concatenates losslessly with ffmpeg.
+
+Operational notes:
+- Run each book in the background with a generous timeout; a 60–75 minute book takes 20–40 minutes. Two parallel lanes are fine; more invites throttling.
+- The free service throttles after heavy use (`NoAudioReceived`, empty files, a single voice refused for a while). The script's retries and resumability handle it: just rerun the same command until it prints `DONE`.
+- Voices: `en-US-AndrewMultilingualNeural` (default male), `en-US-AvaMultilingualNeural` (female); `en-US-BrianMultilingualNeural`, `en-GB-RyanNeural`, `en-US-GuyNeural` are reasonable alternatives. Quality ceiling is "clear but somewhat flat"; for genuinely natural narration the options are paid cloud voices (ElevenLabs, Azure HD, Google Chirp HD, OpenAI TTS) or a GPU for open models. Kokoro (`kokoro-onnx`) runs on CPU as a free alternative but is not clearly better.
+- When editing a script after audio exists, delete the `.chunks` folder (or the affected segments) before rerunning, or the old audio is reused.
+
+## QA before delivery
+
+```bash
+grep -inE "<learner name>|<employer>|bank|choose (one|two|three|four|five)|asked (twice|three)|examtopics|distractor|verbatim|your (vault|miss|attempt|day job)|home turf|answer key" *.md *.txt
+```
+Replace `<learner name>` and `<employer>` with the real names of whoever the source material was written for, plus any sign-off phrases they use. Resolve every hit (technical uses like a transform map's `reject` choice action are fine). Then: section/part counts match; each MP3 duration is plausible (~160 words per minute); MP3s carry no personal metadata; the summary lists unverified exam facts and tells the reader to confirm logistics on ServiceNow University.
+
+## Anonymising an existing personal kit
+
+Same rules applied to an existing script and guide: rewrite intro and closing neutrally; strip personal lines and series references; turn answer-key framing into concept statements; turn bank-contradiction ledgers into "commonly confused points"; drop dump-site recommendations; keep every technical fact, worked example and the part/section numbering; then regenerate the audio from the edited script. Fix factual errors you notice (check docs) and report them.
+
+## README template for a bundle
+
+```markdown
+# ServiceNow Certification Study Kits
+Shareable study material for ServiceNow certification exams. Each kit is built from the official exam blueprint, ServiceNow product documentation and the fundamentals course material. No practice-question content is included.
+
+## Naming
+| File | What it is |
+|---|---|
+| `<CODE>-Study-Guide.md` | Written study guide, numbered sections |
+| `<CODE>-Study-Guide-Audiobook-Andrew.mp3` | Narrated edition, male voice. Part N = §N |
+| `<CODE>-Study-Guide-Audiobook-Ava.mp3` | Same narration, female voice |
+| `<CODE>-Study-Guide-Audiobook-Script.txt` | The narration text |
+
+## Kits
+| Code | Exam | Audiobook | Written guide |
+|---|---|---|---|
+| ... | ... | NN min, N parts | N sections |
+
+Exam logistics (question count, duration, domain weights, release) change over time. Confirm them on the exam's page on ServiceNow University before booking.
+```

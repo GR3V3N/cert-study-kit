@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Render a narration script to one MP3 with edge-tts.
+
+Usage:  TTS_VOICE=<voice> python3 make_audio.py script.txt out.mp3 [seconds budget]
+
+Splits on "Part <n>." boundaries and ~450-word chunks, renders three chunks at a
+time with retries, checks each chunk's duration against its word count, and joins
+the chunks losslessly with ffmpeg. Resumable: rerun the same command until it
+prints DONE. Needs: pip install edge-tts, plus ffmpeg/ffprobe on PATH.
+"""
+import asyncio, os, sys, time, subprocess, re
+import edge_tts
+
+SRC, OUTMP3 = sys.argv[1], sys.argv[2]
+budget = float(sys.argv[3]) if len(sys.argv) > 3 else 1500
+CH = OUTMP3 + ".chunks"
+VOICE, RATE, MAXW = os.environ.get("TTS_VOICE", "en-US-AndrewMultilingualNeural"), "+4%", 450
+start = time.time()
+os.makedirs(CH, exist_ok=True)
+
+paras = [p.strip() for p in open(SRC).read().split("\n\n") if p.strip()]
+segs, cur, curw = [], [], 0
+for p in paras:
+    w = len(p.split())
+    newpart = bool(re.match(r"^Part [A-Za-z-]+\.", p))
+    if cur and (newpart or curw + w > MAXW):
+        segs.append("\n\n".join(cur)); cur, curw = [], 0
+    cur.append(p); curw += w
+if cur:
+    segs.append("\n\n".join(cur))
+
+def dur(f):
+    try:
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                     "-of", "csv=p=0", f], capture_output=True, text=True).stdout.strip())
+    except Exception:
+        return 0.0
+
+def ok(i):
+    f = f"{CH}/seg_{i:03d}.mp3"
+    return os.path.exists(f) and dur(f) >= len(segs[i].split()) / 3.0 * 0.7
+
+async def gen(i):
+    f = f"{CH}/seg_{i:03d}.mp3"
+    for _ in range(3):
+        try:
+            await asyncio.wait_for(edge_tts.Communicate(segs[i], VOICE, rate=RATE).save(f), 200)
+            if ok(i):
+                return True
+        except Exception as e:
+            print("retry", i, type(e).__name__, flush=True)
+    return False
+
+async def main():
+    todo = [i for i in range(len(segs)) if not ok(i)]
+    print(f"{len(segs)} segments, {len(todo)} to do", flush=True)
+    while todo and time.time() - start < budget:
+        batch, todo = todo[:3], todo[3:]
+        await asyncio.gather(*(gen(i) for i in batch))
+    left = [i for i in range(len(segs)) if not ok(i)]
+    if left:
+        print("REMAINING", left); return
+    with open(f"{CH}/list.txt", "w") as fl:
+        for i in range(len(segs)):
+            fl.write(f"file '{os.path.abspath(CH)}/seg_{i:03d}.mp3'\n")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+                    "-i", f"{CH}/list.txt", "-c", "copy", OUTMP3])
+    d = dur(OUTMP3)
+    print(f"DONE {OUTMP3} {int(d // 60)}m{int(d % 60)}s")
+
+asyncio.run(main())

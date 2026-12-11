@@ -1,0 +1,6 @@
+# Generated kits and audio work files
+*.mp3
+*.chunks/
+__pycache__/
+.DS_Store
+*.zip
