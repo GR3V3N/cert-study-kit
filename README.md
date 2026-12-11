@@ -16,7 +16,7 @@ Reading a study guide takes desk time. Listening works on a commute, a run or wh
 
 1. Confirm the exam and the voice.
 2. Research the current blueprint (domains, weights, question count, duration) and the product behaviour behind the highest-weighted topics, from official ServiceNow sources.
-3. Write the guide, weighted like the blueprint, with a "commonly confused pairs" section and a rapid-fire recall section.
+3. Write the guide, weighted like the blueprint, with a "commonly confused pairs" section, a rapid-fire recall section and a practice round of 20–30 original questions with explained answers.
 4. Rewrite it for the ear as a narration script: no tables, numbers as words, acronyms spelled the way a text-to-speech voice needs them.
 5. Check that the guide and the script have the same parts in the same order.
 6. Render the audio with [`edge-tts`](https://github.com/rany2/edge-tts) (free, no account) and join it with ffmpeg.
@@ -24,9 +24,15 @@ Reading a study guide takes desk time. Listening works on a commute, a run or wh
 
 ## What it deliberately does not do
 
-- **No exam dumps.** The skill tells Claude never to use dump sites as sources and never to reproduce practice questions, answer options or answer keys.
+- **No exam dumps.** Claude will not use material presented as real, recalled or leaked exam questions, even if you supply it. That material breaks ServiceNow's certification agreement and can cost you your certifications.
+- **No copied practice tests.** Questions, option lists and answer keys from practice tests are never reproduced.
 - **No personal details.** Kits are written in a neutral voice so you can pass them on to a colleague.
 - **No guarantee.** This is a study aid, not a replacement for the official course, hands-on time in a personal developer instance, or the exam's own page.
+
+## Practice questions
+
+- **Original questions, in every kit.** Claude writes new scenario questions from documented product behaviour. In the audiobook each one is read out, followed by a pause, the answer and the reason.
+- **Your own practice tests, optional.** If you have the vendor's practice exam or practice tests from a publisher who writes their own questions, hand them to Claude along with your results. Claude uses them to weight the kit towards what is tested and towards your weak areas, and writes you a personal `<CODE>-Practice-Review.md` that explains the concept behind each question you missed, checked against the documentation. The review is for you alone and stays out of anything you share.
 
 ## Install
 
