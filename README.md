@@ -59,6 +59,33 @@ Ask in plain language:
 
 > I'm taking the CSA next month. Make the study guide and the audiobook.
 
+### Modes and options
+
+Type a mode and options after the slash command, or just say the same thing in plain language.
+
+```
+/servicenow-cert-study-kit CIS-Discovery voice=both
+/servicenow-cert-study-kit guide CSA length=short
+/servicenow-cert-study-kit quiz CIS-ITSM focus="Incident Management"
+/servicenow-cert-study-kit audio voice=ava        (with your script attached)
+```
+
+| Mode | What you get |
+|---|---|
+| `full` (default) | Guide, script and audiobook |
+| `guide` | Written guide only |
+| `audio` | An existing script rendered again, for another voice or after edits |
+| `quiz` | Only the practice round of original questions, as text and audio |
+| `review` | A personal review built from your own practice tests and results |
+| `refresh` | An existing kit checked against the current blueprint and updated |
+| `anonymise` | A personal kit cleaned so it can be shared |
+
+| Option | Values |
+|---|---|
+| `voice=` | `andrew` (default), `ava`, `both`, or a full edge-tts voice name |
+| `length=` | `standard` (about an hour, default) or `short` (about 30 minutes) |
+| `focus=` | A blueprint domain or topic to give extra depth |
+
 A full kit takes a while. The research and writing come first, and a 60–75 minute audiobook then needs 20–40 minutes to render.
 
 You get three files, named by the official exam code:

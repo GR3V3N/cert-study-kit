@@ -7,6 +7,28 @@ description: "Build a shareable ServiceNow certification study kit: a researched
 
 Produce, for one certification exam, a written study guide and a narrated audiobook that mirror each other section for section. The kit must be shareable with other learners: neutral voice, no personal details, and practice questions that are original rather than copied.
 
+## Modes and options
+
+The skill can be called with a mode, an exam code and options, in any order after the command, for example `/servicenow-cert-study-kit audio CIS-ITSM voice=ava`. Plain-language requests work the same way: map what the user asks for onto a mode and options. With no mode, use `full`. With no exam code, ask which exam. If a word looks like a mode or option but is not one listed here, ask once what was meant instead of guessing.
+
+| Mode | What to produce | Needs from the user |
+|---|---|---|
+| `full` (default) | Guide, narration script and audiobook: the whole *Workflow* | Exam code |
+| `guide` | Written guide only. Workflow steps 1–3, then the text checks in *QA*. No script, no audio | Exam code |
+| `audio` | Audio rendered from an existing narration script, for another voice or after edits. Workflow step 6 and the audio checks only. Do not rewrite the script | The script file |
+| `quiz` | Only the practice round of original questions (kind 1 in *Practice questions*): `<CODE>-Practice-Round.md`, `<CODE>-Practice-Round-Script.txt` and `<CODE>-Practice-Round-<Voice>.mp3`. Research the blueprint and the docs behind each question first | Exam code |
+| `review` | Only the personal `<CODE>-Practice-Review.md` (kind 2 in *Practice questions*). No audio | The learner's practice tests and results |
+| `refresh` | An existing kit brought up to date. Re-research the blueprint and logistics, list what changed, edit the guide and script to match while keeping the section numbering where possible, re-render the audio, and report every change with its source | The existing guide and script |
+| `anonymise` | A personal kit cleaned for sharing: see *Anonymising an existing personal kit* | The existing guide and script |
+
+| Option | Values | Effect |
+|---|---|---|
+| `voice=` | `andrew` (default), `ava`, `both`, or any full edge-tts voice name | Which voice renders the audio. `both` runs the pipeline twice on the same script |
+| `length=` | `standard` (default), `short` | `short` halves the targets: guide 3,500–5,500 words, script 4,000–5,000 words (about 30 minutes), 10–12 practice questions. Keep every blueprint domain; cut depth, not coverage |
+| `focus=` | A blueprint domain or topic | Gives that domain roughly double its blueprint share of the guide, the script and the practice questions. In `quiz` mode, all questions come from it. The other domains are still covered |
+
+Options that do not apply to a mode are ignored, with one line saying so (for example `voice=` with `guide`). State the mode and options you are using in one line before starting.
+
 ## Deliverables and naming
 
 Use the official exam code (`CSA`, `CAD`, `CIS-ITSM`, `CIS-CSM`, `CIS-Discovery`, `CIS-SM`, `CIS-HAM`, `CIS-SPM`, ...):
@@ -22,7 +44,7 @@ Voice suffix is the voice's first name: `-Andrew` (male, default) or `-Ava` (fem
 
 ## Workflow
 
-1. **Confirm scope.** Which exam, which voices (default: Andrew), and whether the user has practice tests to feed in. See *Practice questions* for which sources are acceptable and what may be done with them.
+1. **Confirm scope.** Which exam, which mode and options (see *Modes and options*; ask only for what the request leaves open), and whether the user has practice tests to feed in. See *Practice questions* for which sources are acceptable and what may be done with them.
 2. **Research before writing.** Do not open any file-format or writing step until the material is in hand.
    - Current official blueprint: domains and weights, question count, duration, delivery, required course, release. Prefer servicenow.com, docs.servicenow.com, learning.servicenow.com / ServiceNow University, ServiceNow Community. Cross-check weights with two independent prep summaries and record which facts were verified on an official page.
    - Exam logistics as of late 2025: exams are booked through ServiceNow University and delivered by Pearson VUE (test centre or OnVUE); vouchers were replaced by eligibility through the required course; 90-day window after registration; retake waits 3 days / 30 days / 6 months. Verify before stating prices.
