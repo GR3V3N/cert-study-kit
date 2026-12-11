@@ -108,7 +108,7 @@ Type a mode and options after the slash command, or just say the same thing in p
 
 | Option | Values |
 |---|---|
-| `voice=` | `andrew` (default), `ava`, `both`, or a full edge-tts voice name |
+| `voice=` | `andrew` (default), `ava`, `both`, another first name from the voice table, or a full edge-tts voice name |
 | `length=` | `standard` (about an hour, default) or `short` (about 30 minutes) |
 | `focus=` | A blueprint domain or topic to give extra depth |
 | `lang=` | Language of the kit; defaults to the language you ask in |
@@ -141,12 +141,40 @@ The script is resumable. The free voice service throttles after heavy use, so if
 
 ### Voices
 
-| Voice | `TTS_VOICE` |
-|---|---|
-| Andrew (male, default) | `en-US-AndrewMultilingualNeural` |
-| Ava (female) | `en-US-AvaMultilingualNeural` |
-| Brian | `en-US-BrianMultilingualNeural` |
-| Ryan (British) | `en-GB-RyanNeural` |
+A selection that works well for long narration:
+
+| Voice | Accent | `TTS_VOICE` |
+|---|---|---|
+| Andrew (male, default) | US | `en-US-AndrewMultilingualNeural` |
+| Ava (female) | US | `en-US-AvaMultilingualNeural` |
+| Brian (male) | US | `en-US-BrianMultilingualNeural` |
+| Emma (female) | US | `en-US-EmmaMultilingualNeural` |
+| Ryan (male) | British | `en-GB-RyanNeural` |
+| Sonia (female) | British | `en-GB-SoniaNeural` |
+| William (male) | Australian | `en-AU-WilliamMultilingualNeural` |
+| Natasha (female) | Australian | `en-AU-NatashaNeural` |
+| Neerja (female) | Indian | `en-IN-NeerjaNeural` |
+
+In a slash command you can use the first name (`voice=emma`) or the full name.
+
+#### Finding more voices
+
+The service offers over 300 voices in many languages, and the list changes, so ask the tool itself:
+
+```bash
+pip install edge-tts
+edge-tts --list-voices                 # everything
+edge-tts --list-voices | grep en-      # English only
+edge-tts --list-voices | grep da-DK    # one language, here Danish
+```
+
+Voice names start with a language and region code, for example `da-DK-ChristelNeural`. Try one before rendering a whole book:
+
+```bash
+edge-tts --voice en-GB-SoniaNeural --text "This is how I sound." --write-media test.mp3
+```
+
+You can also just ask Claude: "list the available Danish voices" or "render a ten-second sample of three British voices".
 
 The voices are clear but a little flat. For more natural narration, feed the script to a paid voice service of your choice.
 

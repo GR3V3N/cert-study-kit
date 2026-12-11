@@ -61,7 +61,7 @@ The skill can be called with a mode, an exam code and options, in any order afte
 
 | Option | Values | Effect |
 |---|---|---|
-| `voice=` | `andrew` (default), `ava`, `both`, or any full edge-tts voice name | Which voice renders the audio. `both` runs the pipeline twice on the same script |
+| `voice=` | `andrew` (default), `ava`, `both`, a first name from the voice list in *Audio pipeline*, or any full edge-tts voice name | Which voice renders the audio. `both` runs the pipeline twice on the same script, once with Andrew and once with Ava |
 | `length=` | `standard` (default), `short` | `short` halves the targets: guide 3,500–5,500 words, script 4,000–5,000 words (about 30 minutes), 10–12 practice questions. Keep every blueprint domain; cut depth, not coverage |
 | `focus=` | A blueprint domain or topic | Gives that domain roughly double its blueprint share of the guide, the script and the practice questions. In `quiz` mode, all questions come from it. The other domains are still covered |
 | `lang=` | A language name or code (default: the language of the request) | Language of the guide, script and audio. Pick a matching voice with `edge-tts --list-voices`. Keep product names, exam terms and anything the exam shows on screen in the exam's own language |
@@ -159,7 +159,9 @@ Operational notes:
 - Run each book in the background with a generous timeout; a 60–75 minute book takes 20–40 minutes. Two parallel lanes are fine; more invites throttling.
 - The free service throttles after heavy use (`NoAudioReceived`, empty files, a single voice refused for a while). The script's retries and resumability handle it: just rerun the same command until it prints `DONE`.
 - If the speech service cannot be reached from where you are running, deliver the guide and the script, say that the audio step could not run, and give the user the one-line command to render it on their own machine.
-- Voices: `en-US-AndrewMultilingualNeural` (default male), `en-US-AvaMultilingualNeural` (female); `en-US-BrianMultilingualNeural`, `en-GB-RyanNeural`, `en-US-GuyNeural` are reasonable alternatives. Quality ceiling is "clear but somewhat flat"; for genuinely natural narration the options are paid cloud voices (ElevenLabs, Azure HD, Google Chirp HD, OpenAI TTS) or a GPU for open models. Kokoro (`kokoro-onnx`) runs on CPU as a free alternative but is not clearly better.
+- Voices: `en-US-AndrewMultilingualNeural` (default male), `en-US-AvaMultilingualNeural` (female). Good alternatives for long narration: `en-US-BrianMultilingualNeural`, `en-US-EmmaMultilingualNeural`, `en-GB-RyanNeural`, `en-GB-SoniaNeural`, `en-AU-WilliamMultilingualNeural`, `en-AU-NatashaNeural`, `en-IN-NeerjaNeural`. A first name in `voice=` maps to the matching entry here.
+- The service has over 300 voices and the list changes. `edge-tts --list-voices` prints the current one; filter by language code (`| grep da-DK`). When the user asks for a voice, accent or language not listed here, run it, offer two or three matches, and confirm the choice with the one-line smoke test before rendering a book. If the user asks what voices exist, show the filtered list instead of answering from memory.
+- Quality ceiling is "clear but somewhat flat"; for genuinely natural narration the options are paid cloud voices (ElevenLabs, Azure HD, Google Chirp HD, OpenAI TTS) or a GPU for open models. Kokoro (`kokoro-onnx`) runs on CPU as a free alternative but is not clearly better.
 - When editing a script after audio exists, delete the `.chunks` folder (or the affected segments) before rerunning, or the old audio is reused.
 
 ## QA before delivery
