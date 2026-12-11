@@ -159,7 +159,9 @@ In a slash command you can use the first name (`voice=emma`) or the full name.
 
 #### Finding more voices
 
-The service offers over 300 voices in many languages, and the list changes, so ask the tool itself:
+**Browse online:** Microsoft's [Language and voice support](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=tts) page lists the voices by language (choose the "Text to speech" tab). That page covers Microsoft's whole paid catalogue, and the free service used here offers a subset of it, so check that a voice you pick there also shows up in the command below.
+
+**The exact list for this tool:** the free service offers over 300 voices in many languages, and the list changes, so ask the tool itself:
 
 ```bash
 pip install edge-tts
