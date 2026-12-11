@@ -1,6 +1,6 @@
 ---
 name: "cert-study-kit"
-description: "Build a shareable certification study kit for any exam with a public blueprint: a researched written guide plus a synced narrated audiobook and original practice questions. Use for study guide, exam prep or audiobook requests (AWS, Azure, ServiceNow, PMP, CompTIA, ...)."
+description: "Build a shareable certification study kit for any exam with a public blueprint: a researched written guide plus a synced narrated audiobook and original practice questions. Asks for missing context before building. Use for study guide, exam prep or audiobook requests (AWS, Azure, ServiceNow, PMP, CompTIA, ...)."
 ---
 
 # Certification study kit
@@ -15,6 +15,35 @@ The method works for any exam whose body publishes what is tested (a blueprint, 
 - **Blueprint**: the exam body's official statement of domains and weights, whatever they call it.
 - **Reference material**: the authoritative source for the subject itself. For a product exam that is the vendor's documentation and official course. For a standards or practice exam it is the published standard, framework or body of knowledge.
 - **`<CODE>`**: the official exam code or short name, as the exam body writes it (`AZ-104`, `SAA-C03`, `CIS-ITSM`, `PMP`, `SY0-701`).
+
+## Context first
+
+The quality of a kit depends on the context behind it more than on anything else in this file. A kit built on a guessed exam version, an assumed experience level or unknown weak areas is long, generic and partly wrong. So before any research, check what you know and ask for what is missing.
+
+**Essential context. Do not start without it; ask.**
+- Which exam, exactly: exam body, name or code, and version if more than one is live. "The Azure exam" or "my ServiceNow cert" is not enough.
+- The input files a mode needs: the script for `audio`, the existing kit for `refresh` and `anonymise`, the practice tests and results for `review`.
+- Where supplied practice material comes from, when it is not obvious (see *Practice questions*).
+- The blueprint or syllabus itself, if no official one can be found.
+
+**Shaping context. Ask once if it is missing; proceed on stated defaults if the user does not answer.**
+- Experience with the subject: new to it, works with it daily, or re-certifying. Default: some hands-on experience, first attempt.
+- Weak and strong areas, from practice results or the user's own view. Default: weight purely by blueprint.
+- Time until the exam and how the kit will be used (commute listening, last-week revision). Default: `length=standard`.
+- Material the user already has: course notes, the official study guide, their own notes. Default: none.
+- Voice, language and length, if not given as options. Defaults as in *Modes and options*.
+
+**How to ask.**
+- Read the request, the conversation and any attached files first. Never ask for something already given.
+- Ask everything in one round, at most four questions, each with the default you will use if it goes unanswered. Use a multiple-choice question tool when one is available.
+- Start research straight away on whatever is already certain; do not hold everything for an answer to a shaping question.
+- If the user says to just go, or is not there to answer, proceed on the defaults for shaping context. Essential context still stops the work.
+- Later, if research turns up a fork the user should decide (a retiring versus a new exam version, a blueprint that changed last month), stop and ask then instead of picking silently.
+
+**How to use it.**
+- Context steers weighting, depth and examples: more space for weak domains, less explanation of what the learner does daily, a short kit for a last-week revision.
+- Context never appears in the kit. No names, employers, results or study history in the guide, script or audio (see *Shareable-content rules*). The only personal file is the practice review.
+- Open the delivery summary with one line per assumption made, so the user can correct any of them and ask for a rebuild of the affected parts.
 
 ## Modes and options
 
@@ -52,7 +81,7 @@ Voice suffix is the voice's first name: `-Andrew` (male, default) or `-Ava` (fem
 
 ## Workflow
 
-1. **Confirm scope.** Which exam and which version of it (many exams have a current and a retiring version), which mode and options (see *Modes and options*; ask only for what the request leaves open), and whether the user has practice tests to feed in. See *Practice questions* for which sources are acceptable and what may be done with them.
+1. **Gather context.** Work through *Context first*: confirm the exam and its version (many exams have a current and a retiring version), the mode and options, and whether the user has practice tests to feed in; ask for whatever essential or shaping context is missing. See *Practice questions* for which sources are acceptable and what may be done with them.
 2. **Build the exam profile.** Before any other research, establish the facts below from the exam body's own pages and write them down with the page each came from. If `references/` has a file for this exam body, start from it and verify what it says is still current.
    - Exam body, exact exam name, code and version; whether a newer version is announced.
    - The blueprint: domains and their weights.
@@ -70,7 +99,7 @@ Voice suffix is the voice's first name: `-Andrew` (male, default) or `-Ava` (fem
 5. **Write the narration script** from the finished guide (8,000–11,000 words ≈ 55–75 min). See *Narration style*.
 6. **Verify sync**: `grep -c '^## §' guide.md` must equal `grep -c '^Part [a-z-]*\.' script.txt`, titles matching in order.
 7. **Generate the audio** with the pipeline below, one run per voice.
-8. **Final checks** (see *QA*), then deliver the files and a short summary that says which exam facts were verified officially and which were not.
+8. **Final checks** (see *QA*), then deliver the files and a short summary that lists the assumptions made about missing context, and says which exam facts were verified officially and which were not.
 
 ## Practice questions
 

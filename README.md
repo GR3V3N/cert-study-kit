@@ -7,6 +7,8 @@ A [Claude skill](https://support.claude.com/en/articles/12512180-use-skills-in-c
 - **A practice round** of original questions with explained answers, in the guide and in the audio.
 - **The narration script**, so you can regenerate the audio in another voice.
 
+The more context you give it, the better the kit. If something important is missing, the skill asks before it builds.
+
 ## Which exams
 
 Any certification whose exam body publishes what is tested (a blueprint, exam guide, syllabus or objectives list) and whose subject has reference material Claude can read: vendor exams such as AWS, Microsoft, Google Cloud, Salesforce and ServiceNow, and institute exams such as CompTIA, PMI and ISC2.
@@ -19,7 +21,7 @@ Reading a study guide takes desk time. Listening works on a commute, a run or wh
 
 ## What the skill makes Claude do
 
-1. Confirm the exam, its version, the mode and the voice.
+1. Check the context it has, and ask you for what is missing: the exact exam and version, your experience, your weak areas, how long you have.
 2. Build an exam profile from the exam body's own pages: domains and weights, question types, duration, booking and retake rules, and where the reference material lives.
 3. Research the subject behind the highest-weighted domains from that reference material.
 4. Write the guide, weighted like the blueprint, with a "commonly confused pairs" section, a rapid-fire recall section and a practice round of 20–30 original questions.
@@ -56,6 +58,24 @@ Menus move from time to time. If these steps do not match what you see, follow A
 git clone https://github.com/GR3V3N/cert-study-kit.git
 cp -r cert-study-kit/cert-study-kit ~/.claude/skills/
 ```
+
+## Give it context
+
+This matters more than any option. A kit built on "make me an Azure study guide" is generic. A kit built on real context spends its hour on what you need.
+
+Worth telling it up front:
+
+- **The exact exam and version**, by code if you know it.
+- **Your experience**: new to the subject, working with it daily, or re-certifying.
+- **Your weak and strong areas**, or your practice test results.
+- **When the exam is** and how you will use the kit, for example listening on a commute.
+- **What you already have**: course notes, the official study guide, your own notes.
+
+A request with good context:
+
+> Build a study kit for AZ-104. I've been an Azure admin for two years, so go light on compute and storage. I'm weak on networking and identity. Exam is in three weeks, I'll listen on my commute. Attached are my results from Microsoft's practice assessment.
+
+If you leave things out, the skill asks once, with a default for each question, and carries on with those defaults if you tell it to just go. It will not start without knowing exactly which exam you mean. Your context shapes the kit but is never written into it, so the result stays shareable.
 
 ## Use
 
