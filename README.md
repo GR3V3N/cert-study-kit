@@ -50,8 +50,6 @@ Reading a study guide takes desk time. Listening works on a commute, a run or wh
 
 ## What it deliberately does not do
 
-- **No exam dumps.** Claude will not use material presented as real, recalled or leaked exam questions, even if you supply it. That material breaks the exam body's candidate agreement and can cost you your certifications.
-- **No copied practice tests.** What Claude writes is original. If you hand in a question bank of your own, the quiz and the video made from it stay with you unless you say they may be shared.
 - **No personal details.** Kits are written in a neutral voice so you can pass them on to a colleague.
 - **No guarantee.** This is a study aid, not a replacement for the official course, hands-on practice, or the exam's own page.
 
