@@ -25,7 +25,7 @@ def _theme():
 THEME = _theme()
 hexc = lambda h: tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 K = {k: hexc(v) for k, v in THEME.items() if isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v)}
-TXT = dict(question="QUESTION", number="Question {n} of {total}  ·  Guess first", concept="Concept {n} of {total}", domain="Domain {n} of {total}", domain_long="Domain {n}: {name}",
+TXT = dict(walkthrough="Question walkthrough", question="QUESTION", number="Question {n} of {total}  ·  Guess first", concept="Concept {n} of {total}", domain="Domain {n} of {total}", domain_long="Domain {n}: {name}",
            card="{weight} of the exam  ·  {count} questions to guess", pause_one="Pause and pick one before the answer appears", pause_two="Pause and pick {count} before the answer appears",
            doc="In the document", sources="Sources", filter="Filter", count_words=["zero", "one", "two", "three", "four"])
 TXT.update(EXAM.get("strings", {}))
@@ -45,7 +45,7 @@ SANS = _font(THEME["font"], ["Inter", "Noto Sans", "Open Sans", "Liberation Sans
 W, H, FPS, MX = 1920, 1080, 30, 120
 BG, INK, MUTED, FAINT, CARD, ACC, WHITE = K["bg"], K["ink"], K["muted"], K["faint"], K["card"], K["accent"], (1, 1, 1)
 STRIPE, ON_DARK, SUBTXT, HEAD, LINE, HL_BG, HL = K["stripe"], K["on_dark"], K["subtext"], K["head"], K["line"], K["highlight_bg"], K["highlight"]
-GUIDE = EXAM.get("header") or f"{EXAM['code']}  ·  Question walkthrough"
+GUIDE = EXAM.get("header") or f"{EXAM['code']}  ·  {TXT['walkthrough']}"
 GOOD, GOOD_BG = K["good"], K["good_bg"]; BAD, BAD_BG = K["bad"], K["bad_bg"]; BLUE, BLUE_BG = K["info"], K["info_bg"]
 
 SIDE = 120      # left and right page margin
@@ -59,6 +59,53 @@ CAP_Y, CAP_H = 880, 96
 AX, AY, AW, AH = 144, 296, 1632, 528   # diagram area: 24 px inside the canvas card
 UX, UY = AW / 24.0, AH / 12.0
 
+
+
+# ---------------------------------------------------------------- text in any script
+# Latin, Greek and Cyrillic are drawn by cairo itself. Everything else (Japanese, Chinese, Korean, Arabic, Hebrew, Hindi, Thai ...)
+# needs shaping, reading direction and other fonts, which Pango does.
+_PLAIN = re.compile(r"^[\u0000-\u052f\u1e00-\u20cf\u2100-\u2bff\ufb00-\ufb06\ufffd]*$")
+_NO_SPACES = re.compile(r"[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff]")
+_MISSING = set()
+
+
+def _layout(c, t, size, bold=False, mono=False, width=None):
+    try:
+        import pangocffi, pangocairocffi
+    except (ImportError, OSError):
+        raise SystemExit(f"'{t[:20]}' needs Pango to be drawn. Install it with: pip install pangocairocffi (and the Pango library: apt install libpangocairo-1.0-0, or brew install pango)")
+    l = pangocairocffi.create_layout(c); f = pangocffi.FontDescription(); f.family = MONO if mono else SANS; f.set_absolute_size(int(size * 1024))
+    f.weight = pangocffi.Weight.BOLD if bold else pangocffi.Weight.NORMAL; l.font_description = f; l.text = t
+    if width:
+        l.width = int(width * 1024); l.wrap = pangocffi.WrapMode.WORD_CHAR
+    n = pangocffi.pango.pango_layout_get_unknown_glyphs_count(l.pointer)
+    if n: _MISSING.update(ch for ch in t if not _PLAIN.match(ch))
+    return l
+
+
+def extents(c, t, size, bold=False, mono=False):
+    """(x bearing, y bearing, width, height, advance), as cairo gives it. The font of c must be set already."""
+    if _PLAIN.match(t): return c.text_extents(t)[:5]
+    l = _layout(c, t, size, bold, mono); ink, log = l.get_extents(); b = l.get_baseline() / 1024
+    return ink.x / 1024, ink.y / 1024 - b, ink.width / 1024, ink.height / 1024, log.width / 1024
+
+
+def show(c, t, x, y, size, bold=False, mono=False):
+    if _PLAIN.match(t):
+        c.move_to(x, y); c.show_text(t); return
+    import pangocairocffi
+    l = _layout(c, t, size, bold, mono); c.move_to(x, y - l.get_baseline() / 1024); pangocairocffi.show_layout(c, l)
+
+
+def missing_letters():
+    """Letters that no installed font can draw; they would show as empty boxes."""
+    return "".join(sorted(_MISSING))[:30]
+
+
+def spoken_words(t):
+    """Length of a text in words, also for scripts that do not put spaces between words."""
+    dense = len(re.findall(r"[\u3040-\u30ff\u3400-\u9fff]", t)) / 2 + len(re.findall(r"[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff]", t)) / 5
+    return len(re.sub(r"[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff]+", " ", t).split()) + dense
 
 
 class Slide:
@@ -84,18 +131,23 @@ class Slide:
 
     def width(self, t, size, bold=False, display=False):
         self.font(size, bold, display)
-        return self.c.text_extents(t)[4]
+        return extents(self.c, t, size, bold)[4]
 
     def text(self, t, x, y, size, col=INK, bold=False, display=False):
         self.font(size, bold, display)
-        self.c.set_source_rgb(*col); self.c.move_to(x, y); self.c.show_text(t)
+        self.c.set_source_rgb(*col); show(self.c, t, x, y, size, bold)
 
     def wrap(self, t, maxw, size, bold=False):
         self.font(size, bold)
+        if _NO_SPACES.search(t):   # Pango knows where a line may break when there are no spaces
+            l = _layout(self.c, t, size, bold, width=maxw); raw = t.encode("utf-8"); it = l.get_iter(); at = [it.get_index()]
+            while it.next_line(): at.append(it.get_index())
+            at = sorted(set(at + [0, len(raw)]))
+            return [x for x in (raw[a:b].decode("utf-8").strip() for a, b in zip(at, at[1:])) if x]
         lines, cur = [], ""
         for w in t.split():
             trial = (cur + " " + w).strip()
-            if self.c.text_extents(trial)[4] <= maxw or not cur:
+            if extents(self.c, trial, size, bold)[4] <= maxw or not cur:
                 cur = trial
             else:
                 lines.append(cur); cur = w
@@ -155,12 +207,12 @@ class Slide(_Slide):
 
     def text(self, t, x, y, size, col=INK, bold=False, display=False):
         super().text(t, x, y, size, col, bold, display)
-        xb, yb, w, h = self.c.text_extents(t)[:4]; self.T.append((x + xb, y + yb, x + xb + w, y + yb + h, size, t))
+        xb, yb, w, h = extents(self.c, t, size, bold)[:4]; self.T.append((x + xb, y + yb, x + xb + w, y + yb + h, size, t))
 
     def mono(self, t, x, y, size, col):
         self.c.select_font_face(MONO, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL); self.c.set_font_size(size)
-        self.c.set_source_rgb(*col); self.c.move_to(x, y); self.c.show_text(t)
-        xb, yb, w, h = self.c.text_extents(t)[:4]
+        self.c.set_source_rgb(*col); show(self.c, t, x, y, size, mono=True)
+        xb, yb, w, h = extents(self.c, t, size, mono=True)[:4]
         if t.strip():
             self.T.append((x + xb, y + yb, x + xb + w, y + yb + h, size, t))
 
@@ -528,12 +580,12 @@ def _draw_code(s, d, step, cur):
     lines = [(l, 1, "") if isinstance(l, str) else (tuple(l) + ("",))[:3] for l in d["lines"]]
     n = len(lines); lh = min(46, (y + h - 12 - top) / max(n, 1)); z = min(28, lh * 0.70)
     s.c.select_font_face(MONO, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL); s.c.set_font_size(z)
-    maxw = max(s.c.text_extents(l[0])[4] for l in lines) if lines else 0
+    maxw = max(extents(s.c, l[0], z, mono=True)[4] for l in lines) if lines else 0
     if maxw > w - 50:
         z *= (w - 50) / maxw
         for _ in range(12):                # hinting makes widths jump, so step down until it really fits
             s.c.set_font_size(z)
-            if max(s.c.text_extents(l[0])[4] for l in lines) <= w - 50: break
+            if max(extents(s.c, l[0], z, mono=True)[4] for l in lines) <= w - 50: break
             z -= 0.25
         lh = min(lh, z * 1.75)
     for i, (txt, at, tag) in enumerate(lines):
@@ -692,7 +744,7 @@ def _draw_tree(s, d, step, cur):
             c.set_source_rgb(*col); c.move_to(ix + 4, cy - 12); c.line_to(ix + 15, cy - 12); c.line_to(ix + 21, cy - 6); c.line_to(ix + 21, cy + 12); c.line_to(ix + 4, cy + 12); c.close_path(); c.stroke()
         c.restore()
         c.select_font_face(MONO, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if kind == "dir" else cairo.FONT_WEIGHT_NORMAL); c.set_font_size(z)
-        c.set_source_rgb(*col); c.move_to(ix + 40, cy + z * 0.35); c.show_text(name); s.T.append((ix + 40, cy - z * 0.4, ix + 40 + c.text_extents(name)[4], cy + z * 0.4, z, name))
+        c.set_source_rgb(*col); show(c, name, ix + 40, cy + z * 0.35, z, mono=True); s.T.append((ix + 40, cy - z * 0.4, ix + 40 + extents(c, name, z, mono=True)[4], cy + z * 0.4, z, name))
         if note:
             nx = x + w * 0.50
             zz = fit_text(s, note, x + w - 24 - nx, [22, 21, 20])
@@ -1008,7 +1060,7 @@ def section_card(n, total, title, weight, nconcepts, prog):
 # Spoken form of written terms. exam.json can add its own under "say": {"IAM": "I A M", ...}; those run first.
 REPL = [(r"\b" + re.escape(k) + r"\b" if re.match(r"\w", k) and re.search(r"\w$", k) else re.escape(k), v) for k, v in EXAM.get("say", {}).items()] + [
     (r"_", " "), (r"\b(API|SDK|MCP|CI|ID|URL|PDF|TTL|LLM|SQL|CLI|CRM|OIDC|UI|SSE|CSV|XML|ACL|DNS|VPN|VPC|VM|SSH|CPU|EC2|S3|IP|AI|HTTP|HTTPS)(s?)\b", lambda m: " ".join(m[1]) + m[2]),
-    (r"\.json\b", " dot JSON"), (r"->|→", " then "), (r"`", "")]
+    (r"`", "")] + ([(r"\.json\b", " dot JSON"), (r"->|→", " then ")] if EXAM.get("lang", "en").startswith("en") else [(r"->|→", ", ")])
 
 
 def speak(t):
@@ -1043,7 +1095,7 @@ async def _one(text, sem):
         for attempt in range(5):
             try:
                 await asyncio.wait_for(edge_tts.Communicate(text, VOICE, rate=RATE).save(mp3), 90)
-                if _dur(mp3) >= max(0.4, len(text.split()) / 3.0 * 0.6):
+                if _dur(mp3) >= max(0.4, spoken_words(text) / 3.0 * 0.6):
                     break
             except Exception as e:
                 print("retry", attempt, type(e).__name__, flush=True); await asyncio.sleep(2 + attempt * 2)

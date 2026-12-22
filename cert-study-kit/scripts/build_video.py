@@ -6,6 +6,7 @@ Usage:  python3 build_video.py <work folder>/exam.json <command> [domain files]
   sample             the first question only, as a short video, to approve look and voice
   encode             the full video: <CODE>-Question-Video-<Voice>.mp4
   sources            <CODE>-Question-Video-Sources.md with answers, links and video times (after encode)
+Add --texts to print every text the kit itself writes or says, to translate into exam.json for another language.
 KIT_VOICE=<name> overrides the voice in exam.json. Voice clips and picture clips are cached, so a rerun only redoes what changed.
 """
 import glob, importlib, json, os, shutil, subprocess, sys
@@ -21,7 +22,7 @@ from voices import short_name
 
 cmd = sys.argv[2]; sys.path.insert(0, WORK); sys.dont_write_bytecode = True
 CODE, DOMS = EXAM["code"], EXAM["domains"]; files = [d["file"] for d in DOMS]
-picked = sys.argv[3:] or files; whole = picked == files; total = sum(d["questions"] for d in DOMS)
+picked = [a for a in sys.argv[3:] if a != "--texts"] or files; whole = picked == files; total = sum(d["questions"] for d in DOMS)
 if set(picked) - set(files): sys.exit(f"Not in exam.json: {', '.join(set(picked) - set(files))}")
 SAY = dict(numbers=["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"],
            welcome="Welcome to the question walkthrough for the {name} exam. It has {total} practice questions, spread over the exam domains by weight.",
@@ -33,6 +34,14 @@ TITLES = dict(title="{code} question walkthrough", tagline="Guess first, then th
               how="How each question works", steps=[["1  The question", "A scenario with its options"], ["2  Your guess", "A short pause. Pick an answer before it appears"], ["3  The answer", "Which one is right, and why the tempting one is wrong"], ["4  The idea behind it", "A drawing or an example, built up step by step"]],
               end="End of the walkthrough", luck="Good luck with the exam")
 TITLES.update(EXAM.get("titles", {}))
+DOC = dict(title="{code} question video: answers and sources", intro="{total} questions for the {name} exam, with the answers, the reference pages behind them, and where each one is in `{file}` ({length}).",
+           use="**From a slide to a source:** the line at the bottom of each answer and explanation slide names the domain and the numbered heading to open here. The links are under Sources.",
+           overview="Overview", number="No.", concept="Concept", question="Question", answer="Answer", explanation="Explanation", weight="{weight} of the exam.",
+           times="**In the video:** question {q}, answer {a}, explanation {e}. Bank question {n}.", trap="The trap", note="Note", sources="Sources", section="section")
+DOC.update(EXAM.get("document", {}))
+LANG = EXAM.get("lang", "en").split("-")[0].lower()
+if "--texts" in sys.argv:   # everything the kit itself writes or says, ready to translate into exam.json
+    print(json.dumps(dict(lang="xx", strings=TXT, titles=TITLES, spoken=SAY, document=DOC), ensure_ascii=False, indent=1)); sys.exit()
 
 
 # ---------------------------------------------------------------- the bank is the only place where questions live
@@ -47,6 +56,11 @@ def bank():
 
 
 BANK = bank(); USED = {}; PROBLEMS = []; NOTES = []
+if LANG != "en":
+    for part, all_keys in (("strings", TXT), ("titles", TITLES), ("spoken", SAY), ("document", DOC)):
+        left = [k for k in all_keys if k not in EXAM.get(part, {})]
+        if left: PROBLEMS.append(f"still in English, translate under \"{part}\" in exam.json: {', '.join(left)}")
+    if VOICE.split("-")[0].lower() != LANG and "Multilingual" not in VOICE: PROBLEMS.append(f"the voice {VOICE} does not speak '{LANG}'; pick one with: edge-tts --list-voices")
 beats = []; ROWS = []; NOW = ["intro"]
 
 
@@ -124,8 +138,9 @@ if len(one) >= 8:
         k = sum(r["ans"][0] == i for r in one)
         if k > 0.4 * len(one): NOTES.append(f"the answer is {'ABCD'[i]} in {k} of {len(one)}")
 if [r for r in allq if not r["even"]]: NOTES.append(f"options of uneven length in: {[r['n'] for r in allq if not r['even']]}")
-words = sum(len(b["say"].split()) for b in beats if b["say"])
+words = sum(spoken_words(b["say"]) for b in beats if b["say"])
 print(f"{len(allq)} questions, {len(beats)} slide states, about {words / 160 + len(allq) * 0.1:.0f} minutes. Theme: {EXAM.get('theme', 'default')}. Voice: {short_name(VOICE)}")
+if missing_letters(): PROBLEMS.append(f"no installed font has these letters, so they show as boxes: {missing_letters()}  Install a font for this script, such as Noto Sans")
 print(f"PROBLEMS: {len(PROBLEMS)}", *("  " + p for p in dict.fromkeys(PROBLEMS)), sep="\n"); print(*(f"NOTE: {n}" for n in NOTES), sep="\n")
 
 if cmd == "check":
@@ -150,12 +165,13 @@ if cmd == "sources":
     if miss: sys.exit(f"{miss} voice clips are missing or out of date: run encode with this voice first, so the times are right")
     t = 0.0; ts = []; mm = lambda x: f"{int(x // 60)}:{int(x % 60):02d}"
     for b in beats: ts.append(t); t += (_dur(tts_path(b["say"])) + 0.28 if b["say"] else 0) + (b["pause"] or 0)
-    L = "ABCDEFGH"; o = [f"# {CODE} question video: answers and sources", "", f"{len(allq)} questions for the {EXAM['name']} exam, with the answers, the reference pages behind them, and where each one is in `{os.path.basename(OUT)}` ({mm(t)}).", "",
-        "**From a slide to a source:** the line at the bottom of each answer and explanation slide names the domain and the numbered heading to open here. The links are under Sources.", "", TITLES["note"], "", "## Overview", "", "| No. | Concept | Question | Answer | Explanation |", "|---|---|---|---|---|"]
+    L = "ABCDEFGH"; D = DOC; o = ["# " + D["title"].format(code=CODE), "", D["intro"].format(total=len(allq), name=EXAM["name"], file=os.path.basename(OUT), length=mm(t)), "", D["use"], "", TITLES["note"], "", f"## {D['overview']}", "",
+        f"| {D['number']} | {D['concept']} | {D['question']} | {D['answer']} | {D['explanation']} |", "|---|---|---|---|---|"]
     o += [f"| {r['n']} | {r['title'].replace('|', '/')} | " + " | ".join(mm(ts[i]) for i in r["b"]) + " |" for r in allq]
     for d in ROWS:
-        o += ["", f"## {TXT['domain_long'].format(n=d['n'], name=d['name'])}", "", f"{d['weight']} of the exam."]
+        o += ["", f"## {TXT['domain_long'].format(n=d['n'], name=d['name'])}", "", D["weight"].format(weight=d["weight"])]
         for r in d["rows"]:
-            o += ["", f"### {r['n']}. {r['title']}", "", "**In the video:** question {}, answer {}, explanation {}. Bank question {}.".format(*(mm(ts[i]) for i in r["b"]), r["bank"]), "", r["scen"], ""] + [f"- **{L[i]}.** {x}" for i, x in enumerate(r["opts"])]
-            o += ["", f"**Answer: {' and '.join(L[i] for i in r['ans'])}.** {r['why']}", "", f"**The trap:** {r['trap']}"] + (["", f"**Note:** {r['note']}"] if r["note"] else []) + ["", "**Sources**", ""] + [f"- [{p}]({u})" + (f", section: {sec}" if sec else "") for p, sec, u in r["refs"]]
+            q_, a_, e_ = (mm(ts[i]) for i in r["b"])
+            o += ["", f"### {r['n']}. {r['title']}", "", D["times"].format(q=q_, a=a_, e=e_, n=r["bank"]), "", r["scen"], ""] + [f"- **{L[i]}.** {x}" for i, x in enumerate(r["opts"])]
+            o += ["", f"**{D['answer']}: {SAY['joiner'].join(L[i] for i in r['ans'])}.** {r['why']}", "", f"**{D['trap']}:** {r['trap']}"] + (["", f"**{D['note']}:** {r['note']}"] if r["note"] else []) + ["", f"**{D['sources']}**", ""] + [f"- [{p}]({u})" + (f", {D['section']}: {sec}" if sec else "") for p, sec, u in r["refs"]]
     f = os.path.join(WORK, f"{CODE}-Question-Video-Sources.md"); open(f, "w", encoding="utf-8").write("\n".join(o) + "\n"); print("WROTE", f)

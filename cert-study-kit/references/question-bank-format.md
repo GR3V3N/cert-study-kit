@@ -29,7 +29,7 @@ Questions before any heading go under "General".
 - Each question needs at least two options.
 
 ## Answer key
-- Starts at the first line beginning `Answer key`, `Answers` or `Answer` (any case).
+- Starts at the first line beginning `Answer key`, `Answers` or `Answer` (any case). In another language any short heading of its own works (`Svarnøgle`, `Lösungen`), as long as the first line after it is a key entry.
 - Entries: `<number>. <letters> <separator> <explanation>`
   - letters: `B`, or several separated by commas, `&` or `and`: `A, C` / `A & C` / `A and C`
   - separator: em dash `—`, en dash `–`, hyphen `-` or colon `:`

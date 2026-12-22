@@ -22,7 +22,14 @@ Do not run two commands on the same work folder at once: `check` redraws the fra
  "domains": [{"name": "exactly as in the bank", "weight": 20, "questions": 8, "file": "d1"}],
  "say": {"VNet": "V net"}}
 ```
-`say` holds words the voice gets wrong. For another language, translate the defaults through `strings` (on slides), `titles` (first and last slides) and `spoken` (what the voice adds); the keys are listed at the top of `build_video.py` and `video_engine.py`. `KIT_VOICE=<name>` renders the same video in another voice under its own file name.
+`say` holds words the voice gets wrong. `KIT_VOICE=<name>` renders the same video in another voice under its own file name.
+
+## Another language
+1. `python3 scripts/build_video.py <work>/exam.json check --texts` prints every text the kit itself writes or says: `strings` (slides), `titles` (first and last slides), `spoken` (what the voice adds) and `document` (the sources document).
+2. Translate all of it into `exam.json`, keep the `{marks}`, and set `lang` to the language code and `voice` to a voice of that language (full name from `edge-tts --list-voices`).
+3. Write the bank and the concept files in the language. `check` then reports anything still in English, a voice that does not speak the language, and letters that no installed font has.
+
+Any script works. For Japanese, Chinese, Korean, Arabic, Hebrew, Hindi, Thai and the like, install Pango's Python package first (`pip install pangocairocffi`) and have a font for the script, such as Noto Sans. Right-to-left text reads correctly, but the slides keep their left-to-right layout. Look at the sheets extra carefully in such languages.
 
 ## Concept file
 ```python

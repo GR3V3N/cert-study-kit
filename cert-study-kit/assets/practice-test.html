@@ -38,7 +38,7 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:44px}
 .plane{background:var(--plane);padding:clamp(18px,3vw,32px)}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:2px}
 .seg label{display:block;position:relative;padding:10px 12px;cursor:pointer;min-height:44px}
-.seg label+label{border-left:1.5px solid var(--ink)}
+.seg label+label{border-inline-start:1.5px solid var(--ink)}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label:has(input:checked){background:var(--ink);color:var(--bg)}
 .seg small{display:block;font-weight:400;font-size:13px;opacity:.85}
@@ -53,7 +53,7 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:44px}
 .fill{position:absolute;inset:0 auto 0 0;background:var(--ink)}
 .fill.y{background:var(--yel);box-shadow:inset 0 0 0 1px #00000030}
 .tgt{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
-.num{text-align:right;font-variant-numeric:tabular-nums}
+.num{text-align:end;font-variant-numeric:tabular-nums}
 .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .stat div{border-top:2px solid var(--ink);padding-top:8px}
 .stat b{display:block;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:600}
@@ -67,7 +67,7 @@ section+section{margin-top:28px}
 .qwrap{max-width:860px;margin:0 auto}
 .qtext{font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:500;margin:14px 0 22px}
 .opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.opt{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;font-weight:500;border:1.5px solid var(--line);background:var(--bg);padding:12px 14px;min-height:56px;border-radius:2px}
+.opt{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;font-weight:500;border:1.5px solid var(--line);background:var(--bg);padding:12px 14px;min-height:56px;border-radius:2px}
 .opt:hover:not(:disabled){border-color:var(--ink)}
 .opt .k{display:grid;place-items:center;width:34px;height:34px;border:1.5px solid currentColor;border-radius:50%;font-weight:700;font-size:15px}
 .opt.sel{border-color:var(--ink);background:var(--plane)}
@@ -77,7 +77,7 @@ section+section{margin-top:28px}
 .opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--bg)}
 .opt:disabled{cursor:default;opacity:1}
 .opt em{font-style:normal;font-size:13px;font-weight:700}.opt.right em{color:var(--ok)}.opt.wrong em{color:var(--bad)}
-.fb{margin-top:20px;padding:16px 18px;border-left:5px solid var(--ok);background:var(--okbg)}
+.fb{margin-top:20px;padding:16px 18px;border-inline-start:5px solid var(--ok);background:var(--okbg)}
 .fb.no{border-color:var(--bad);background:var(--badbg)}
 .qnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:24px}
 .navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-top:12px}
@@ -102,8 +102,8 @@ kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-bottom-width
 .dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:20}
 .dlg>div{background:var(--bg);color:var(--ink);max-width:520px;width:100%;padding:24px;border:1.5px solid var(--ink)}
 .empty{border:1.5px dashed var(--line);padding:20px;color:var(--mut)}
-.warn{border-left:5px solid var(--bad);background:var(--badbg);padding:12px 16px;margin:12px 0}
-.warn ul{margin:6px 0 0;padding-left:1.2em;font-size:14px}
+.warn{border-inline-start:5px solid var(--bad);background:var(--badbg);padding:12px 16px;margin:12px 0}
+.warn ul{margin:6px 0 0;padding-inline-start:1.2em;font-size:14px}
 footer.band{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -112,18 +112,28 @@ footer.band{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 <body>
 <header class="band"><div class="wrap"><b id="htitle">Exam practice</b><span id="sync"></span></div></header>
 <main id="app"><div class="band"><div class="wrap"><p class="mut">Loading…</p></div></div></main>
-<footer class="band"><div class="wrap">Practice tests are drawn at random from the question bank loaded in this page. Answers and explanations come from the bank's own answer key.</div></footer>
+<footer class="band"><div class="wrap" id="foot">Practice tests are drawn at random from the question bank loaded in this page. Answers and explanations come from the bank's own answer key.</div></footer>
 <div id="dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div><h2 id="dlgT"></h2><p id="dlgB"></p><textarea id="dlgTxt" hidden style="min-height:160px;margin-bottom:12px" aria-label="Text"></textarea><div class="row"><button id="dlgOk" class="pri">OK</button><button id="dlgNo">Cancel</button></div></div></div>
 
 <!-- QUESTION BANK: filled by scripts/build_test.mjs. Leave empty to start on the paste screen. -->
 <script type="text/plain" id="bank-source"></script>
+<!-- PAGE TEXTS in another language: filled by build_test.mjs --ui. Empty means English. -->
+<script type="application/json" id="ui-source"></script>
 
 <script>
 {
+/* ================= page texts: t() and tn() give the translation from ui-source, or the English ================= */
+const UI = (() => { try{ return JSON.parse($id('ui-source').textContent || '{}') }catch{ return {} } })(), TR = UI.text || {};
+function $id(i){ return document.getElementById(i) }
+const t = (s, v) => (TR[s] || s).replace(/\{(\w+)\}/g, (m, k) => v && k in v ? v[k] : m);
+const tn = (n, one, many, v) => t(n === 1 ? one : many, {n, ...v});
+if(UI.lang){ document.documentElement.lang = UI.lang; document.documentElement.dir = UI.dir || 'ltr' }
+
 /* ================= parser (rules: references/question-bank-format.md) ================= */
 function parseBank(text){
   const lines = String(text).replace(/<\\([\/!s])/gi, '<$1').split(/\r?\n/).map(l => l.replace(/\u00a0/g, ' ').trim());
   const warnings = [], weights = {}, order = [];
+  const w = (s, v) => warnings.push(typeof t === 'function' ? t(s, v) : s.replace(/\{(\w+)\}/g, (_, k) => v[k]));
   const title = (lines.find(l => l) || 'Exam practice').slice(0, 90);
   const isHeading = l => l.length <= 60 && !/[.?:;,]$/.test(l) && !/\t/.test(l);
   const reQ = /^(\d+)[.)]\s+(.+)$/, reO = /^([A-H])[.)]\s+(.+)$/;
@@ -132,6 +142,10 @@ function parseBank(text){
   const toIdx = s => s.toUpperCase().match(/\b[A-H]\b/g).map(c => c.charCodeAt(0) - 65);
   const firstQ = lines.findIndex(l => reQ.test(l));
   let keyAt = lines.findIndex((l, i) => i > firstQ && l.length <= 60 && /^answers?\b/i.test(l) && !reA.test(l));
+  if(keyAt < 0){ // a key under a heading in another language: the short line right before the first "1. B — why" entry
+    const e = lines.findIndex((l, i) => i > firstQ && reK.test(l) && !/^\d+[.)]\s*[a-h]\b/.test(l));
+    if(e > 0){ let h = e-1; while(h > firstQ && (!lines[h] || (lines[h] in weights))) h--; if(h > firstQ && lines[h].length <= 60 && !reQ.test(lines[h]) && !reO.test(lines[h])) keyAt = h }
+  }
   if(keyAt < 0) keyAt = lines.length;
   for(const l of lines.slice(0, keyAt)){
     const c = l.split(/\t+/);
@@ -149,7 +163,7 @@ function parseBank(text){
     }
     if(cur && cur.o.length && !cur.k && (m = l.match(reA))){ cur.k = {a: toIdx(m[1]), x: (m[2] || '').trim()}; continue }
     if(cur && !cur.k && (m = l.match(reO))){
-      if(m[1].charCodeAt(0) - 65 !== cur.o.length) warnings.push(`Question ${cur.n}: option ${m[1]} is out of order`);
+      if(m[1].charCodeAt(0) - 65 !== cur.o.length) w('Question {n}: option {o} is out of order', {n: cur.n, o: m[1]});
       cur.o.push(m[2]); continue;
     }
     if(isHeading(l) && !/^explanation\b/i.test(l) && reQ.test(nextLine(i))){ dom = l; cur = null; continue }
@@ -167,18 +181,18 @@ function parseBank(text){
   }
   const seen = new Set(), out = [];
   for(const q of qs){
-    if(seen.has(q.n)){ warnings.push(`Question ${q.n} appears twice; the second copy was skipped`); continue }
+    if(seen.has(q.n)){ w('Question {n} appears twice; the second copy was skipped', {n: q.n}); continue }
     seen.add(q.n);
     const k = key[q.n] || q.k;
-    if(q.o.length < 2){ warnings.push(`Question ${q.n} has fewer than two options and was skipped`); continue }
-    if(!k){ warnings.push(`Question ${q.n} has no entry in the answer key and was skipped`); continue }
-    if(k.a.some(i => i >= q.o.length)){ warnings.push(`Question ${q.n}: answer points to an option that does not exist; skipped`); continue }
+    if(q.o.length < 2){ w('Question {n} has fewer than two options and was skipped', {n: q.n}); continue }
+    if(!k){ w('Question {n} has no entry in the answer key and was skipped', {n: q.n}); continue }
+    if(k.a.some(i => i >= q.o.length)){ w('Question {n}: answer points to an option that does not exist; skipped', {n: q.n}); continue }
     const ch = q.q.match(/choose\s+(two|three|four|2|3|4)/i);
-    if(ch){ const want = {two:2,three:3,four:4}[ch[1].toLowerCase()] || +ch[1]; if(want !== k.a.length) warnings.push(`Question ${q.n} says choose ${ch[1]} but the key gives ${k.a.length} answer(s)`) }
+    if(ch){ const want = {two:2,three:3,four:4}[ch[1].toLowerCase()] || +ch[1]; if(want !== k.a.length) w('Question {n} says choose {a} but the key gives {b} answer(s)', {n: q.n, a: ch[1], b: k.a.length}) }
     out.push({n: q.n, d: q.d, q: q.q, o: q.o, a: [...new Set(k.a)], x: k.x});
     if(!order.includes(q.d)) order.push(q.d);
   }
-  for(const n of Object.keys(key)) if(!seen.has(+n)) warnings.push(`Answer key has an entry for ${n} but there is no such question`);
+  for(const n of Object.keys(key)) if(!seen.has(+n)) w('Answer key has an entry for {n} but there is no such question', {n});
   return {title, questions: out, domains: order.map(d => ({name: d, weight: weights[d] ?? null, count: out.filter(q => q.d === d).length})), warnings};
 }
 
@@ -216,7 +230,7 @@ let S = null, view = 'home', lastId = null, resFilter = 'missed', bankQ = '', ba
 const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a };
 const pct = (c, t) => t ? Math.round(100*c/t) : 0;
 const mmss = s => { s = Math.max(0, Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h? h+':'+String(m).padStart(2,'0') : m)+':'+String(x).padStart(2,'0') };
-const fmtDate = t => new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+const fmtDate = t => new Date(t).toLocaleDateString(UI.lang || undefined,{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString(UI.lang || undefined,{hour:'2-digit',minute:'2-digit'});
 const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 const tests = () => attempts.filter(a => a.kind === 'test').sort((a,b) => a.at-b.at);
 const K = k => 'xp.' + bid + '.' + k;
@@ -234,7 +248,7 @@ function stats(){
 function weightOf(d){ const w = DOM.find(x => x.name === d); return w && w.weight != null ? w.weight : null }
 
 /* ================= dialog ================= */
-function ask(title, body, ok='OK', cancel='Cancel', text=null){
+function ask(title, body, ok=t('OK'), cancel=t('Cancel'), text=null){
   return new Promise(res => {
     $('#dlgT').textContent = title; $('#dlgB').textContent = body;
     const ta = $('#dlgTxt'); ta.hidden = text === null; ta.value = text || '';
@@ -257,7 +271,7 @@ async function useBank(text, persistAsActive){
   if(S) S.t0 = Date.now() - (S.el || 0)*1000;
   if(persistAsActive) await KV.set(activeKey, text);
   prefs.count = Math.min(prefs.count, r.questions.length);
-  $('#sync').textContent = r.questions.length + ' questions · ' + (storeKind === 'memory' ? 'history lasts only while this page is open (use Export to keep it)' : 'history saved ' + (storeKind === 'artifact' ? 'with this artifact' : 'in this browser'));
+  $('#sync').textContent = tn(r.questions.length, '{n} question', '{n} questions') + ' · ' + (storeKind === 'memory' ? t('history lasts only while this page is open (use Export to keep it)') : storeKind === 'artifact' ? t('history saved with this artifact') : t('history saved in this browser'));
   return r;
 }
 
@@ -301,8 +315,8 @@ function render(){
 function renderLoad(msg){
   app.innerHTML = `<div class="band"><div class="wrap grid">
   <div>
-    <h1>Turn a question bank into a practice test</h1>
-    <p>Paste the questions followed by the answer key. The format:</p>
+    <h1>${t('Turn a question bank into a practice test')}</h1>
+    <p>${t('Paste the questions followed by the answer key. The format:')}</p>
     <pre class="plane small" style="white-space:pre-wrap;margin:0 0 14px">Title of the bank
 Domain	Weight	Count      (optional table, tab-separated)
 Networking	40%	12
@@ -315,21 +329,21 @@ C. Option
 
 Answer key and explanations
 1. A, C — Why these are right.</pre>
-    <p class="small mut">Domain headings are optional; without them everything goes under "General". Questions that say "Choose two" get checkboxes. ${B ? '' : 'Nothing is uploaded: the bank stays in this page.'}</p>
-    ${B ? '<button class="link" id="cancelLoad">Back to the current bank</button>' : ''}
+    <p class="small mut">${t('Domain headings are optional. Questions with more than one answer get checkboxes.')} ${B ? '' : t('Nothing is uploaded: the bank stays in this page.')}</p>
+    ${B ? `<button class="link" id="cancelLoad">${t('Back to the current bank')}</button>` : ''}
   </div>
   <div>
-    <label for="src" class="lab" style="font-weight:600;display:block;margin-bottom:6px">Question bank</label>
-    <textarea id="src" placeholder="Paste the full question bank and answer key here"></textarea>
+    <label for="src" class="lab" style="font-weight:600;display:block;margin-bottom:6px">${t('Question bank')}</label>
+    <textarea id="src" placeholder="${t('Paste the full question bank and answer key here')}"></textarea>
     ${msg || ''}
-    <div class="row" style="margin-top:12px"><button class="pri" id="parse">Build the test</button>${builtIn && src !== builtIn ? '<button id="builtin">Use the built-in bank</button>' : ''}</div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="parse">${t('Build the test')}</button>${builtIn && src !== builtIn ? `<button id="builtin">${t('Use the built-in bank')}</button>` : ''}</div>
   </div></div></div>`;
   $('#parse').onclick = async () => {
-    const t = $('#src').value;
-    const r = parseBank(t);
-    if(!r.questions.length){ renderLoad(`<div class="warn"><b>No questions could be read.</b> Check that questions start with "1.", options with "A.", and that the answer key follows a line starting "Answer key".${r.warnings.length ? '<ul>' + r.warnings.slice(0, 12).map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>' : ''}</div>`); $('#src').value = t; return }
-    if(S && !(await ask('Load this bank?', 'Your test in progress on the current bank stays saved with that bank.', 'Load'))) return;
-    await useBank(t, true); view = 'home'; render();
+    const txt = $('#src').value;
+    const r = parseBank(txt);
+    if(!r.questions.length){ renderLoad(`<div class="warn"><b>${t('No questions could be read.')}</b> ${t('Check that questions start with 1. and options with A., and that the answer key comes last under its own heading.')}${r.warnings.length ? '<ul>' + r.warnings.slice(0, 12).map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>' : ''}</div>`); $('#src').value = txt; return }
+    if(S && !(await ask(t('Load this bank?'), t('Your test in progress on the current bank stays saved with that bank.'), t('Load')))) return;
+    await useBank(txt, true); view = 'home'; render();
   };
   if($('#cancelLoad')) $('#cancelLoad').onclick = () => { view = 'home'; render() };
   if($('#builtin')) $('#builtin').onclick = async () => { await KV.del(activeKey); await useBank(builtIn, false); view = 'home'; render() };
@@ -340,56 +354,56 @@ function renderHome(){
   const still = B.questions.filter(b => st[b.id] && st[b.id].last === false).map(b => b.id);
   const last = T[T.length-1], best = T.reduce((m, a) => Math.max(m, pct(a.correct, a.n)), 0);
   const presets = [...new Set([20, 50, 70, 72, 75, tot].filter(n => n <= tot))];
-  const resume = S ? `<div class="plane" style="background:var(--yel);color:#111;margin-bottom:20px"><h3>Test in progress</h3><p>${S.kind==='drill'?'Drill':'Test'} · ${S.mode==='exam'?'Exam mode':'Guided mode'} · ${S.items.filter(i=>i.p.length).length} of ${S.items.length} answered</p><div class="row"><button id="resume" style="background:#111;color:#fff;border-color:#111">Resume</button><button id="discard" style="border-color:#111;color:#111">Discard</button></div></div>` : '';
-  const warn = B.warnings.length ? `<details class="warn"><summary>${B.warnings.length} note${B.warnings.length>1?'s':''} from reading the bank</summary><ul>${B.warnings.map(w => '<li>' + esc(w) + '</li>').join('')}</ul></details>` : '';
+  const resume = S ? `<div class="plane" style="background:var(--yel);color:#111;margin-bottom:20px"><h3>${t('Test in progress')}</h3><p>${S.kind==='drill'?t('Drill'):t('Test')} · ${S.mode==='exam'?t('Exam mode'):t('Guided mode')} · ${t('{a} of {b} answered', {a: S.items.filter(i=>i.p.length).length, b: S.items.length})}</p><div class="row"><button id="resume" style="background:#111;color:#fff;border-color:#111">${t('Resume')}</button><button id="discard" style="border-color:#111;color:#111">${t('Discard')}</button></div></div>` : '';
+  const warn = B.warnings.length ? `<details class="warn"><summary>${tn(B.warnings.length, '{n} note from reading the bank', '{n} notes from reading the bank')}</summary><ul>${B.warnings.map(w => '<li>' + esc(w) + '</li>').join('')}</ul></details>` : '';
   const domRows = DOM.map(d => {
     const qs = B.questions.filter(b => b.d === d.name), ok = qs.filter(b => st[b.id] && st[b.id].last).length;
     return `<div class="bar"><span>${esc(d.name)}${d.weight != null ? ` <span class="mut small">${d.weight}%</span>` : ''}</span><div class="track"><div class="fill" style="width:${pct(ok, qs.length)}%"></div></div><span class="num">${ok}/${qs.length}</span></div>`;
   }).join('');
-  let tn = 0;
+  let nth = 0;
   const histRows = attempts.slice().sort((a,b) => a.at-b.at).map(a => {
-    const p = pct(a.correct, a.n), lab = a.kind === 'test' ? 'Test ' + (++tn) : 'Drill';
-    return `<div class="bar ${a.kind==='drill'?'drill':''}"><span>${lab} <span class="mut small">${esc(fmtDate(a.at))} · ${a.n} q${a.mode==='exam'?' · exam':''}</span></span><div class="track"><div class="fill ${a.kind==='test'?'y':''}" style="width:${p}%"></div><div class="tgt" style="left:${prefs.target}%"></div></div><span class="num">${p}%</span></div>`;
+    const p = pct(a.correct, a.n), lab = a.kind === 'test' ? t('Test {n}', {n: ++nth}) : t('Drill');
+    return `<div class="bar ${a.kind==='drill'?'drill':''}"><span>${lab} <span class="mut small">${esc(fmtDate(a.at))} · ${tn(a.n, '{n} question', '{n} questions')}${a.mode==='exam'?' · '+t('Exam'):''}</span></span><div class="track"><div class="fill ${a.kind==='test'?'y':''}" style="width:${p}%"></div><div class="tgt" style="inset-inline-start:${prefs.target}%"></div></div><span class="num">${p}%</span></div>`;
   }).join('');
   app.innerHTML = `<div class="band"><div class="wrap grid">
   <div>
     <h1>${esc(B.title)}</h1>
-    <p class="mut">${tot} questions across ${DOM.length} domain${DOM.length>1?'s':''}. Each test draws a fresh random set${DOM.length > 1 ? ', balanced across domains' + (DOM.every(d => d.weight != null) ? ' by blueprint weight' : '') : ''}, with the answer options shuffled.</p>
+    <p class="mut">${tn(tot, '{n} question', '{n} questions')} · ${tn(DOM.length, '{n} domain', '{n} domains')}. ${DOM.length < 2 ? t('Each test draws a fresh random set, with the answer options shuffled.') : DOM.every(d => d.weight != null) ? t('Each test draws a fresh random set, balanced across domains by blueprint weight, with the answer options shuffled.') : t('Each test draws a fresh random set, balanced across domains, with the answer options shuffled.')}</p>
     ${warn}${resume}
     <form class="plane" id="setup">
-      <div class="field"><span class="lab">Number of questions: <span id="cntOut">${Math.min(prefs.count, tot)}</span></span>
-        <input type="range" id="cnt" min="1" max="${tot}" step="1" value="${Math.min(prefs.count, tot)}" aria-label="Number of questions">
-        <div class="row small">${presets.map(n => `<button type="button" class="preset" data-n="${n}" style="padding:6px 12px;font-size:14px">${n === tot ? 'All ' + tot : n}</button>`).join('')}</div>
+      <div class="field"><span class="lab">${t('Number of questions')}: <span id="cntOut">${Math.min(prefs.count, tot)}</span></span>
+        <input type="range" id="cnt" min="1" max="${tot}" step="1" value="${Math.min(prefs.count, tot)}" aria-label="${t('Number of questions')}">
+        <div class="row small">${presets.map(n => `<button type="button" class="preset" data-n="${n}" style="padding:6px 12px;font-size:14px">${n === tot ? t('All {n}', {n}) : n}</button>`).join('')}</div>
       </div>
-      <div class="field"><span class="lab">Mode</span>
+      <div class="field"><span class="lab">${t('Mode')}</span>
         <div class="seg">
-          <label><input type="radio" name="mode" id="mPrac" value="practice" ${prefs.mode==='practice'?'checked':''}>Guided<small>See the answer and why after each question</small></label>
-          <label><input type="radio" name="mode" id="mExam" value="exam" ${prefs.mode==='exam'?'checked':''}>Exam<small>No feedback until you submit; flag and jump around</small></label>
+          <label><input type="radio" name="mode" id="mPrac" value="practice" ${prefs.mode==='practice'?'checked':''}>${t('Guided')}<small>${t('See the answer and why after each question')}</small></label>
+          <label><input type="radio" name="mode" id="mExam" value="exam" ${prefs.mode==='exam'?'checked':''}>${t('Exam')}<small>${t('No feedback until you submit; flag and jump around')}</small></label>
         </div>
       </div>
-      <label class="chk"><input type="checkbox" id="smart" ${prefs.smart?'checked':''}><span><b>Favour new and missed questions</b><br><span class="small mut">Unseen questions and ones you got wrong last time are more likely to be drawn.</span></span></label>
+      <label class="chk"><input type="checkbox" id="smart" ${prefs.smart?'checked':''}><span><b>${t('Favour new and missed questions')}</b><br><span class="small mut">${t('Unseen questions and ones you got wrong last time are more likely to be drawn.')}</span></span></label>
       <div class="row" style="margin-bottom:18px">
-        <label class="chk" style="flex:1 1 auto"><input type="checkbox" id="timer" ${prefs.timer?'checked':''}><span><b>Time limit</b></span></label>
-        <label class="row small" style="gap:8px"><input type="number" id="mins" min="1" max="600" value="${prefs.mins}" aria-label="Minutes"> minutes</label>
+        <label class="chk" style="flex:1 1 auto"><input type="checkbox" id="timer" ${prefs.timer?'checked':''}><span><b>${t('Time limit')}</b></span></label>
+        <label class="row small" style="gap:8px"><input type="number" id="mins" min="1" max="600" value="${prefs.mins}" aria-label="${t('minutes')}"> ${t('minutes')}</label>
       </div>
-      <button class="pri" type="submit" style="width:100%">Start a test</button>
+      <button class="pri" type="submit" style="width:100%">${t('Start a test')}</button>
     </form>
-    <div class="row" style="margin-top:12px;gap:0 22px"><button class="link" id="toBank">Study all ${tot} questions</button><button class="link" id="toLoad">Load a different bank</button></div>
+    <div class="row" style="margin-top:12px;gap:0 22px"><button class="link" id="toBank">${t('Study all {n} questions', {n: tot})}</button><button class="link" id="toLoad">${t('Load a different bank')}</button></div>
   </div>
   <div>
-    <h2>Your progress</h2>
+    <h2>${t('Your progress')}</h2>
     <div class="stat">
-      <div><b>${T.length}</b><span>tests taken</span></div>
-      <div><b>${last ? pct(last.correct, last.n) + '%' : '–'}</b><span>last test${best && T.length > 1 ? ' · best ' + best + '%' : ''}</span></div>
-      <div><b>${seen}<span class="mut" style="font-size:.55em">/${tot}</span></b><span>questions seen</span></div>
+      <div><b>${T.length}</b><span>${t('tests taken')}</span></div>
+      <div><b>${last ? pct(last.correct, last.n) + '%' : '–'}</b><span>${t('last test')}${best && T.length > 1 ? ' · ' + t('best {p}%', {p: best}) : ''}</span></div>
+      <div><b>${seen}<span class="mut" style="font-size:.55em">/${tot}</span></b><span>${t('questions seen')}</span></div>
     </div>
-    <section><h3>Right the last time you saw them, by domain</h3><div class="bars">${domRows}</div></section>
-    <section><h3>Still missed</h3>${still.length
-      ? `<p>${still.length} question${still.length>1?'s':''} you got wrong the last time.</p><button id="drill">Drill ${still.length} missed question${still.length>1?'s':''}</button>`
-      : `<p class="mut">${seen ? 'Nothing outstanding.' : 'Questions you miss collect here for a focused drill.'}</p>`}</section>
-    <section><div class="row" style="justify-content:space-between"><h3 style="margin:0">Attempts</h3><label class="row small" style="gap:8px">Target <input type="number" id="target" min="1" max="100" value="${prefs.target}" aria-label="Target score percent">%</label></div>
-      <div class="hist" style="margin-top:10px">${histRows || '<div class="empty">No attempts yet. Scores line up here, with your target marked in red.</div>'}</div>
-      <div class="row" style="gap:0 22px"><button class="link small" id="export">Export history</button><button class="link small" id="import">Import history</button>${attempts.length ? '<button class="link small" id="reset">Clear history</button>' : ''}</div></section>
+    <section><h3>${t('Right the last time you saw them, by domain')}</h3><div class="bars">${domRows}</div></section>
+    <section><h3>${t('Still missed')}</h3>${still.length
+      ? `<p>${tn(still.length, '{n} question you got wrong the last time.', '{n} questions you got wrong the last time.')}</p><button id="drill">${tn(still.length, 'Drill {n} missed question', 'Drill {n} missed questions')}</button>`
+      : `<p class="mut">${seen ? t('Nothing outstanding.') : t('Questions you miss collect here for a focused drill.')}</p>`}</section>
+    <section><div class="row" style="justify-content:space-between"><h3 style="margin:0">${t('Attempts')}</h3><label class="row small" style="gap:8px">${t('Target')} <input type="number" id="target" min="1" max="100" value="${prefs.target}" aria-label="${t('Target')} %">%</label></div>
+      <div class="hist" style="margin-top:10px">${histRows || `<div class="empty">${t('No attempts yet. Scores line up here, with your target marked in red.')}</div>`}</div>
+      <div class="row" style="gap:0 22px"><button class="link small" id="export">${t('Export history')}</button><button class="link small" id="import">${t('Import history')}</button>${attempts.length ? `<button class="link small" id="reset">${t('Clear history')}</button>` : ''}</div></section>
   </div></div></div>`;
 
   const cnt = $('#cnt');
@@ -402,32 +416,32 @@ function renderHome(){
   $('#target').onchange = e => { prefs.target = Math.max(1, Math.min(100, +e.target.value || 70)); savePrefs(); render() };
   $('#setup').onsubmit = async e => {
     e.preventDefault();
-    if(S && !(await ask('Start a new test?', 'Your test in progress will be discarded.', 'Start new', 'Keep it'))) return;
+    if(S && !(await ask(t('Start a new test?'), t('Your test in progress will be discarded.'), t('Start new'), t('Keep it')))) return;
     begin(pick(+cnt.value, prefs.smart), prefs.mode, 'test', prefs.timer ? prefs.mins*60 : 0);
   };
   $('#toBank').onclick = () => { view = 'bank'; render(); window.scrollTo(0, 0) };
   $('#toLoad').onclick = () => { view = 'load'; render(); window.scrollTo(0, 0) };
   if($('#drill')) $('#drill').onclick = async () => {
-    if(S && !(await ask('Start a drill?', 'Your test in progress will be discarded.', 'Start drill', 'Keep it'))) return;
+    if(S && !(await ask(t('Start a drill?'), t('Your test in progress will be discarded.'), t('Start drill'), t('Keep it')))) return;
     begin(shuffle(still.slice()), 'practice', 'drill', 0);
   };
   if($('#resume')) $('#resume').onclick = () => { S.t0 = Date.now() - S.el*1000; view = 'quiz'; render() };
-  if($('#discard')) $('#discard').onclick = async () => { if(await ask('Discard this test?', 'Your answers in it will not be saved.', 'Discard')){ S = null; saveSession(); render() } };
-  if($('#reset')) $('#reset').onclick = async () => { if(await ask('Clear all history?', 'This removes every saved attempt for this bank. It cannot be undone.', 'Clear history')){ attempts = []; saveAttempts(); render() } };
+  if($('#discard')) $('#discard').onclick = async () => { if(await ask(t('Discard this test?'), t('Your answers in it will not be saved.'), t('Discard'))){ S = null; saveSession(); render() } };
+  if($('#reset')) $('#reset').onclick = async () => { if(await ask(t('Clear all history?'), t('This removes every saved attempt for this bank. It cannot be undone.'), t('Clear history'))){ attempts = []; saveAttempts(); render() } };
   $('#export').onclick = async () => {
     const txt = JSON.stringify({bank: bid, attempts});
-    try{ await navigator.clipboard.writeText(txt); await ask('History copied', 'Paste it somewhere safe. Use Import history to bring it back.', 'OK', '') }
-    catch{ await ask('Copy your history', 'Select all the text below and copy it.', 'Done', '', txt) }
+    try{ await navigator.clipboard.writeText(txt); await ask(t('History copied'), t('Paste it somewhere safe. Use Import history to bring it back.'), t('OK'), '') }
+    catch{ await ask(t('Copy your history'), t('Select all the text below and copy it.'), t('Done'), '', txt) }
   };
   $('#import').onclick = async () => {
-    const t = await ask('Import history', 'Paste exported history below. Attempts already here are kept.', 'Import', 'Cancel', '');
-    if(!t) return;
+    const txt = await ask(t('Import history'), t('Paste exported history below. Attempts already here are kept.'), t('Import'), t('Cancel'), '');
+    if(!txt) return;
     try{
-      const d = JSON.parse(t);
-      if(d.bank !== bid){ await ask('Could not import', 'That history belongs to a different question bank. Open that bank first.', 'OK', ''); return }
+      const d = JSON.parse(txt);
+      if(d.bank !== bid){ await ask(t('Could not import'), t('That history belongs to a different question bank. Open that bank first.'), t('OK'), ''); return }
       const add = (d.attempts || []).filter(a => a && a.id && Array.isArray(a.res));
       const have = new Set(attempts.map(a => a.id)); attempts.push(...add.filter(a => !have.has(a.id))); saveAttempts(); render();
-    }catch{ ask('Could not import', 'That text is not exported history from this page.', 'OK', '') }
+    }catch{ ask(t('Could not import'), t('That text is not exported history from this page.'), t('OK'), '') }
   };
 }
 
@@ -441,30 +455,30 @@ function renderQuiz(){
   const opts = it.o.map((orig, pos) => {
     let cls = 'opt' + (multi ? ' multi' : ''), note = '';
     if(reveal){
-      if(q.a.includes(orig)){ cls += ' right'; note = it.p.includes(orig) ? 'Your answer' : 'Correct' }
-      else if(it.p.includes(orig)){ cls += ' wrong'; note = 'Your answer' }
+      if(q.a.includes(orig)){ cls += ' right'; note = it.p.includes(orig) ? t('Your answer') : t('Correct') }
+      else if(it.p.includes(orig)){ cls += ' wrong'; note = t('Your answer') }
     } else if(it.p.includes(orig)) cls += ' sel';
     return `<li><button class="${cls}" data-o="${orig}" ${reveal?'disabled':''} aria-pressed="${it.p.includes(orig)}"><span class="k">${L[pos]}</span><span>${esc(q.o[orig])}</span><em>${note}</em></button></li>`;
   }).join('');
   const ok = reveal && isRight(it);
-  const letters = it.o.map((o, pos) => q.a.includes(o) ? L[pos] : null).filter(Boolean).join(' and ');
-  const fb = reveal ? `<div class="fb ${ok?'':'no'}" role="status"><h3>${ok ? 'Correct' : 'Not quite. The answer is ' + letters}</h3>${q.x ? `<p style="margin:0">${esc(q.x)}</p>` : ''}</div>` : '';
+  const letters = it.o.map((o, pos) => q.a.includes(o) ? L[pos] : null).filter(Boolean).join(', ');
+  const fb = reveal ? `<div class="fb ${ok?'':'no'}" role="status"><h3>${ok ? t('Correct') : t('Not quite. The answer is {x}', {x: letters})}</h3>${q.x ? `<p style="margin:0">${esc(q.x)}</p>` : ''}</div>` : '';
   const nav = exam
-    ? `<div class="qnav"><button id="prev" ${S.i?'':'disabled'}>Previous</button><button id="flag" aria-pressed="${it.flag}">${it.flag?'Unflag':'Flag for review'}</button>${last?'<button class="pri" id="submit">Submit test</button>':'<button class="pri" id="next">Next</button>'}</div>
-      <details style="margin-top:22px" id="navd" ${S.navOpen?'open':''}><summary>All questions · ${answered} answered${S.items.some(x=>x.flag)?' · ' + S.items.filter(x=>x.flag).length + ' flagged':''}</summary><div class="navgrid">${S.items.map((x, i) => `<button class="${x.p.length?'a':''} ${x.flag?'f':''} ${i===S.i?'c':''}" data-j="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>${last ? '' : '<p style="margin-top:14px"><button id="submit2">Submit test now</button></p>'}</details>`
-    : `<div class="qnav"><span></span>${!it.done ? (multi ? `<button class="pri" id="check" ${it.p.length===q.a.length?'':'disabled'}>Check answer</button>` : '') : `<button class="pri" id="next">${last ? 'See results' : 'Next question'}</button>`}</div>`;
+    ? `<div class="qnav"><button id="prev" ${S.i?'':'disabled'}>${t('Previous')}</button><button id="flag" aria-pressed="${it.flag}">${it.flag?t('Unflag'):t('Flag for review')}</button>${last?`<button class="pri" id="submit">${t('Submit test')}</button>`:`<button class="pri" id="next">${t('Next')}</button>`}</div>
+      <details style="margin-top:22px" id="navd" ${S.navOpen?'open':''}><summary>${t('All questions')} · ${t('{n} answered', {n: answered})}${S.items.some(x=>x.flag)?' · ' + t('{n} flagged', {n: S.items.filter(x=>x.flag).length}):''}</summary><div class="navgrid">${S.items.map((x, i) => `<button class="${x.p.length?'a':''} ${x.flag?'f':''} ${i===S.i?'c':''}" data-j="${i}" aria-label="${t('Question')} ${i+1}">${i+1}</button>`).join('')}</div>${last ? '' : `<p style="margin-top:14px"><button id="submit2">${t('Submit test now')}</button></p>`}</details>`
+    : `<div class="qnav"><span></span>${!it.done ? (multi ? `<button class="pri" id="check" ${it.p.length===q.a.length?'':'disabled'}>${t('Check answer')}</button>` : '') : `<button class="pri" id="next">${last ? t('See results') : t('Next question')}</button>`}</div>`;
   app.innerHTML = `<div class="qtop"><div class="prog"><i style="width:${pct(answered, S.items.length)}%"></i></div><div class="wrap band" style="padding-block:10px">
-    <span><b>Question ${S.i+1}</b> <span class="mut">of ${S.items.length}</span></span>
+    <span><b>${t('Question')} ${S.i+1}</b> <span class="mut">/ ${S.items.length}</span></span>
     ${DOM.length > 1 ? `<span class="tag">${esc(q.d)}</span>` : ''}
     <span class="timer" id="tm"></span>
-    <span class="row" style="gap:8px">${!exam && answered ? '<button id="endp">Finish and score</button>' : ''}<button id="quit">Quit</button></span>
+    <span class="row" style="gap:8px">${!exam && answered ? `<button id="endp">${t('Finish and score')}</button>` : ''}<button id="quit">${t('Quit')}</button></span>
   </div></div>
   <div class="band"><div class="qwrap">
-    <p class="mut small" style="margin:0">Bank question ${q.n}${multi ? ' · choose ' + q.a.length : ''}</p>
+    <p class="mut small" style="margin:0">${t('Bank question {n}', {n: q.n})}${multi ? ' · ' + t('choose {n}', {n: q.a.length}) : ''}</p>
     <div class="qtext">${esc(q.q)}</div>
     <ul class="opts">${opts}</ul>
     ${fb}${nav}
-    <p class="hint">Keys: <kbd>A</kbd>–<kbd>${L[q.o.length-1]}</kbd> to choose, <kbd>Enter</kbd> to continue${exam ? ', <kbd>←</kbd> <kbd>→</kbd> to move' : ''}.</p>
+    <p class="hint">${t('Keys')}: <kbd>A</kbd>–<kbd>${L[q.o.length-1]}</kbd> ${t('to choose')}, <kbd>Enter</kbd> ${t('to continue')}${exam ? `, <kbd>←</kbd> <kbd>→</kbd> ${t('to move')}` : ''}.</p>
   </div></div>`;
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.o));
   const on = (id, f) => { const el = $('#'+id); if(el) el.onclick = f };
@@ -473,14 +487,14 @@ function renderQuiz(){
   on('check', () => { it.done = true; saveSession(); renderQuiz() });
   on('flag', () => { it.flag = !it.flag; saveSession(); renderQuiz() });
   on('submit', submitExam); on('submit2', submitExam);
-  on('endp', async () => { if(await ask('Finish now?', `Score the ${answered} question${answered>1?'s':''} you have answered and end this ${S.kind}.`, 'Finish')) finish() });
-  on('quit', async () => { if(await ask('Leave this test?', 'You can resume it from the home screen, or discard it there.', 'Go to home', 'Stay')){ saveSession(); view = 'home'; render() } });
+  on('endp', async () => { if(await ask(t('Finish now?'), tn(answered, 'Score the {n} question you have answered and end here.', 'Score the {n} questions you have answered and end here.'), t('Finish'))) finish() });
+  on('quit', async () => { if(await ask(t('Leave this test?'), t('You can resume it from the home screen, or discard it there.'), t('Go to home'), t('Stay'))){ saveSession(); view = 'home'; render() } });
   document.querySelectorAll('.navgrid button').forEach(b => b.onclick = () => { S.navOpen = true; go(+b.dataset.j) });
   const nd = $('#navd'); if(nd) nd.ontoggle = () => { S.navOpen = nd.open };
   const tm = $('#tm');
   const upd = () => {
     const e = elapsed();
-    if(S.lim){ const left = S.lim - e; tm.textContent = mmss(left) + ' left'; tm.classList.toggle('low', left < 300); if(left <= 0){ clearInterval(tick); tick = null; timeUp(); return false } }
+    if(S.lim){ const left = S.lim - e; tm.textContent = t('{x} left', {x: mmss(left)}); tm.classList.toggle('low', left < 300); if(left <= 0){ clearInterval(tick); tick = null; timeUp(); return false } }
     else tm.textContent = mmss(e);
     if(e % 15 === 0) saveSession();
     return true;
@@ -499,9 +513,9 @@ function choose(orig){
 }
 async function submitExam(){
   const un = S.items.filter(x => !x.p.length).length, fl = S.items.filter(x => x.flag).length;
-  if(await ask('Submit the test?', (un ? `${un} unanswered question${un>1?'s':''} will count as wrong. ` : 'All questions answered. ') + (fl ? `${fl} still flagged.` : ''), 'Submit', 'Keep working')) finish();
+  if(await ask(t('Submit the test?'), (un ? tn(un, '{n} unanswered question will count as wrong.', '{n} unanswered questions will count as wrong.') : t('All questions answered.')) + ' ' + (fl ? t('{n} still flagged.', {n: fl}) : ''), t('Submit'), t('Keep working'))) finish();
 }
-async function timeUp(){ await ask('Time is up', 'Your test is being scored with the answers you gave.', 'See results', ''); finish() }
+async function timeUp(){ await ask(t('Time is up'), t('Your test is being scored with the answers you gave.'), t('See results'), ''); finish() }
 async function finish(){
   if(!S) return;
   const items = S.mode === 'exam' ? S.items : S.items.filter(x => x.done);
@@ -522,22 +536,22 @@ function renderResult(){
   const dom = DOM.map(d => { const r = a.res.filter(x => byN[x[0]] && byN[x[0]].d === d.name); return {d: d.name, t: r.length, c: r.filter(x => x[1]).length} }).filter(x => x.t);
   const weakest = dom.slice().sort((x, y) => x.c/x.t - y.c/y.t)[0];
   const rows = a.res.filter(r => byN[r[0]] && (resFilter === 'all' || !r[1]));
-  const txt = (q, arr) => arr.length ? arr.map(i => q.o[i]).join('; ') : 'No answer';
+  const txt = (q, arr) => arr.length ? arr.map(i => q.o[i]).join('; ') : t('No answer');
   app.innerHTML = `<div class="band"><div class="wrap grid">
     <div>
-      <p class="mut" style="margin-bottom:6px">${a.kind === 'test' ? 'Test ' + (idx+1) : 'Drill'} · ${a.mode === 'exam' ? 'Exam mode' : 'Guided mode'} · ${mmss(a.secs)}</p>
+      <p class="mut" style="margin-bottom:6px">${a.kind === 'test' ? t('Test {n}', {n: idx+1}) : t('Drill')} · ${a.mode === 'exam' ? t('Exam mode') : t('Guided mode')} · ${mmss(a.secs)}</p>
       <div class="big">${p}%</div>
-      <h1 style="margin-top:10px;font-size:clamp(24px,3vw,34px)">${a.correct} of ${a.n} right${p >= prefs.target ? ', at or above your ' + prefs.target + '% target' : ', ' + (prefs.target - p) + ' points below your ' + prefs.target + '% target'}</h1>
-      <p>${prev ? `${p - pct(prev.correct, prev.n) >= 0 ? 'Up ' : 'Down '}${Math.abs(p - pct(prev.correct, prev.n))} points on your previous test (${pct(prev.correct, prev.n)}%). ` : ''}${weakest && weakest.c < weakest.t && dom.length > 1 ? `Weakest domain this time: <b>${esc(weakest.d)}</b> (${weakest.c} of ${weakest.t}).` : ''}</p>
-      <div class="row" style="margin-top:18px">${missed.length ? `<button class="pri" id="redo">Drill the ${missed.length} you missed</button>` : ''}<button ${missed.length ? '' : 'class="pri"'} id="new">New test</button><button id="home">Home</button></div>
+      <h1 style="margin-top:10px;font-size:clamp(24px,3vw,34px)">${p >= prefs.target ? t('{a} of {b} right, at or above your {p}% target', {a: a.correct, b: a.n, p: prefs.target}) : t('{a} of {b} right, {d} points below your {p}% target', {a: a.correct, b: a.n, d: prefs.target - p, p: prefs.target})}</h1>
+      <p>${prev ? t(p >= pct(prev.correct, prev.n) ? 'Up {d} points on your previous test ({p}%).' : 'Down {d} points on your previous test ({p}%).', {d: Math.abs(p - pct(prev.correct, prev.n)), p: pct(prev.correct, prev.n)}) + ' ' : ''}${weakest && weakest.c < weakest.t && dom.length > 1 ? `${t('Weakest domain this time')}: <b>${esc(weakest.d)}</b> (${weakest.c}/${weakest.t}).` : ''}</p>
+      <div class="row" style="margin-top:18px">${missed.length ? `<button class="pri" id="redo">${tn(missed.length, 'Drill the one you missed', 'Drill the {n} you missed')}</button>` : ''}<button ${missed.length ? '' : 'class="pri"'} id="new">${t('New test')}</button><button id="home">${t('Home')}</button></div>
     </div>
-    <div class="plane"><h2>By domain</h2><div class="bars">${dom.map(x => `<div class="bar"><span>${esc(x.d)}</span><div class="track"><div class="fill" style="width:${pct(x.c, x.t)}%"></div><div class="tgt" style="left:${prefs.target}%"></div></div><span class="num">${x.c}/${x.t}</span></div>`).join('')}</div>
-    <p class="small mut" style="margin:14px 0 0">The red line marks your target.</p></div>
+    <div class="plane"><h2>${t('By domain')}</h2><div class="bars">${dom.map(x => `<div class="bar"><span>${esc(x.d)}</span><div class="track"><div class="fill" style="width:${pct(x.c, x.t)}%"></div><div class="tgt" style="inset-inline-start:${prefs.target}%"></div></div><span class="num">${x.c}/${x.t}</span></div>`).join('')}</div>
+    <p class="small mut" style="margin:14px 0 0">${t('The red line marks your target.')}</p></div>
   </div></div>
   <div class="band" style="padding-top:0"><div class="wrap">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Review</h2>
-    <div class="tabs" role="group" aria-label="Show"><button data-f="missed" aria-pressed="${resFilter==='missed'}">Missed (${missed.length})</button><button data-f="all" aria-pressed="${resFilter==='all'}">All (${a.n})</button></div></div>
-    <ol class="rev" id="rev">${rows.length ? rows.map(r => { const q = byN[r[0]]; return `<li><div class="meta">${esc(q.d)} · bank question ${q.n}</div><div class="q">${esc(q.q)}</div><div class="ans">${r[1] ? `<span class="good"><b>Your answer, correct:</b> ${esc(txt(q, r[2]))}</span>` : `<span class="bad"><b>Your answer:</b> ${esc(txt(q, r[2]))}</span><span class="good"><b>Correct:</b> ${esc(txt(q, q.a))}</span>`}</div>${q.x ? `<div class="mut">${esc(q.x)}</div>` : ''}</li>` }).join('') : '<li class="mut">Nothing missed.</li>'}</ol>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${t('Review')}</h2>
+    <div class="tabs" role="group" aria-label="${t('Review')}"><button data-f="missed" aria-pressed="${resFilter==='missed'}">${t('Missed')} (${missed.length})</button><button data-f="all" aria-pressed="${resFilter==='all'}">${t('All')} (${a.n})</button></div></div>
+    <ol class="rev" id="rev">${rows.length ? rows.map(r => { const q = byN[r[0]]; return `<li><div class="meta">${esc(q.d)} · ${t('Bank question {n}', {n: q.n})}</div><div class="q">${esc(q.q)}</div><div class="ans">${r[1] ? `<span class="good"><b>${t('Your answer, correct')}:</b> ${esc(txt(q, r[2]))}</span>` : `<span class="bad"><b>${t('Your answer')}:</b> ${esc(txt(q, r[2]))}</span><span class="good"><b>${t('Correct')}:</b> ${esc(txt(q, q.a))}</span>`}</div>${q.x ? `<div class="mut">${esc(q.x)}</div>` : ''}</li>` }).join('') : `<li class="mut">${t('Nothing missed.')}</li>`}</ol>
   </div></div>`;
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { resFilter = b.dataset.f; renderResult() });
   if($('#redo')) $('#redo').onclick = () => begin(shuffle(missed.slice()), 'practice', 'drill', 0);
@@ -548,15 +562,15 @@ function renderBank(){
   const st = stats(), qq = bankQ.trim().toLowerCase();
   const list = B.questions.filter(b => (!bankD || b.d === bankD) && (!qq || (b.q + ' ' + b.o.join(' ') + ' ' + b.x).toLowerCase().includes(qq)));
   app.innerHTML = `<div class="band"><div class="wrap">
-    <p><button class="link" id="back">Back to home</button></p>
-    <h1>All ${B.questions.length} questions</h1>
-    <p class="mut">Answers and explanations, with your record on each question.</p>
+    <p><button class="link" id="back">${t('Back to home')}</button></p>
+    <h1>${t('All {n} questions', {n: B.questions.length})}</h1>
+    <p class="mut">${t('Answers and explanations, with your record on each question.')}</p>
     <div class="row" style="margin:18px 0 6px">
-      <div style="flex:1 1 260px"><input type="search" id="bq" placeholder="Search questions, answers and explanations" value="${esc(bankQ)}" aria-label="Search"></div>
-      ${DOM.length > 1 ? `<div class="tabs" role="group" aria-label="Domain">${['', ...DOM.map(d => d.name)].map(d => `<button data-d="${esc(d)}" aria-pressed="${bankD===d}">${d ? esc(d) : 'All'}</button>`).join('')}</div>` : ''}
+      <div style="flex:1 1 260px"><input type="search" id="bq" placeholder="${t('Search questions, answers and explanations')}" value="${esc(bankQ)}" aria-label="${t('Search')}"></div>
+      ${DOM.length > 1 ? `<div class="tabs" role="group" aria-label="${t('By domain')}">${['', ...DOM.map(d => d.name)].map(d => `<button data-d="${esc(d)}" aria-pressed="${bankD===d}">${d ? esc(d) : t('All')}</button>`).join('')}</div>` : ''}
     </div>
-    <p class="small mut">${list.length} question${list.length===1?'':'s'}</p>
-    <ol class="rev">${list.map(q => { const s = st[q.id]; return `<li><div class="meta">${esc(q.d)} · bank question ${q.n}${s ? ` · <span class="${s.last ? 'good' : 'bad'}">${s.last ? 'right' : 'wrong'} last time</span>, ${s.seen - s.wrong} of ${s.seen} right overall` : ' · not seen yet'}</div><div class="q">${esc(q.q)}</div><ul style="margin:0 0 8px;padding-left:1.2em">${q.o.map((o, i) => `<li class="${q.a.includes(i) ? 'good' : ''}">${q.a.includes(i) ? '<b>' + L[i] + '. ' + esc(o) + '</b>' : L[i] + '. ' + esc(o)}</li>`).join('')}</ul>${q.x ? `<div class="mut">${esc(q.x)}</div>` : ''}</li>` }).join('')}</ol>
+    <p class="small mut">${tn(list.length, '{n} question', '{n} questions')}</p>
+    <ol class="rev">${list.map(q => { const s = st[q.id]; return `<li><div class="meta">${esc(q.d)} · ${t('Bank question {n}', {n: q.n})}${s ? ` · <span class="${s.last ? 'good' : 'bad'}">${s.last ? t('right last time') : t('wrong last time')}</span>, ${t('{a} of {b} right overall', {a: s.seen - s.wrong, b: s.seen})}` : ' · ' + t('not seen yet')}</div><div class="q">${esc(q.q)}</div><ul style="margin:0 0 8px;padding-inline-start:1.2em">${q.o.map((o, i) => `<li class="${q.a.includes(i) ? 'good' : ''}">${q.a.includes(i) ? '<b>' + L[i] + '. ' + esc(o) + '</b>' : L[i] + '. ' + esc(o)}</li>`).join('')}</ul>${q.x ? `<div class="mut">${esc(q.x)}</div>` : ''}</li>` }).join('')}</ol>
   </div></div>`;
   $('#back').onclick = () => { view = 'home'; render(); window.scrollTo(0, 0) };
   const bq = $('#bq');
@@ -576,6 +590,7 @@ addEventListener('keydown', e => {
 
 /* ================= boot ================= */
 (async () => {
+  $('#foot').textContent = t("Practice tests are drawn at random from the question bank loaded in this page. Answers and explanations come from the bank's own answer key.");
   prefs = Object.assign(prefs, (await KV.get('xp.prefs')) || {});
   builtIn = ($('#bank-source').textContent || '').trim();
   if(builtIn) activeKey += '.' + bankId(parseBank(builtIn).title); // a bank pasted in one page must not replace another page's own bank

@@ -1,15 +1,43 @@
-// Usage: node build_test.mjs <bank.txt> [out.html | --json]
+// Usage: node build_test.mjs <bank.txt> [out.html | --json] [--ui <language>]
+//        node build_test.mjs --ui-keys        prints every text of the page, ready to translate
+// --ui puts the page itself in another language: a code from assets/ui (da, de, es) or a file made from --ui-keys.
 // --json prints the parsed bank instead, for build_video.py.
 // Checks a question bank with the test page's own parser, then (with an output name) builds the page.
 // Exits 1 without writing if any question would be lost. Quality notes do not block the build.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const [file, out] = process.argv.slice(2);
-if (!file) { console.error("Usage: node build_test.mjs <bank.txt> [out.html | --json]"); process.exit(2); }
+const args = process.argv.slice(2), at = args.indexOf("--ui"), uiName = at < 0 ? null : args.splice(at, 2)[1] || "";
+const [file, out] = args;
+if (!file) { console.error("Usage: node build_test.mjs <bank.txt> [out.html | --json] [--ui <language>]"); process.exit(2); }
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, "..", "assets", "practice-test.html"), "utf8");
+
+// Every page text is a t('...') or tn(n, 'one', 'many') call, so the page itself is the list of what to translate.
+const quoted = String.raw`'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"`;
+const pick = (re, ...groups) => [...html.matchAll(re)].flatMap(m => groups.map(g => m[g]).filter(Boolean));
+const keys = [...new Set([
+  ...pick(new RegExp(String.raw`\b[tw]\((?:${quoted})`, "g"), 1, 2),
+  ...pick(/\btn\([^']*?'([^']+)', '([^']+)'/g, 1, 2),
+  ...pick(/\bt\([^'"()]*\([^)]*\) \? '([^']+)' : '([^']+)'/g, 1, 2),
+])];
+if (file === "--ui-keys") { console.log(JSON.stringify({ lang: "xx", dir: "ltr", text: Object.fromEntries(keys.map(k => [k, ""])) }, null, 1)); process.exit(0); }
+let ui = null;
+if (uiName !== null) {
+  const dir = join(here, "..", "assets", "ui"), own = join(dir, `${uiName}.json`), path = existsSync(own) ? own : uiName;
+  if (!existsSync(path)) { console.error(`No page texts for "${uiName}". Ready: ${readdirSync(dir).map(f => f.replace(".json", "")).join(", ")}. For another language, translate the output of --ui-keys and pass that file.`); process.exit(2); }
+  ui = JSON.parse(readFileSync(path, "utf8"));
+  const marks = s => (s.match(/\{\w+\}/g) || []).sort().join(), bad = [];
+  if (!ui.lang || ui.lang === "xx") bad.push("lang is missing: use the language code, such as da");
+  for (const k of keys) {
+    const v = ui.text?.[k];
+    if (!v) bad.push(`not translated: ${k}`);
+    else if (marks(v) !== marks(k)) bad.push(`must keep ${marks(k) || "no {marks}"}: ${k}`);
+    else if (/[<>"]/.test(v)) bad.push(`may not contain < > or straight double quotes: ${k}`);
+  }
+  if (bad.length) { console.error(`Page texts in ${path}:\n${bad.map(b => `  - ${b}`).join("\n")}`); process.exit(1); }
+}
 const src = html.match(/function parseBank[\s\S]*?\n}\n/);
 if (!src) { console.error("Could not find parseBank in the page template"); process.exit(2); }
 const parseBank = new Function(src[0] + ";return parseBank")();
@@ -42,7 +70,8 @@ if (out) {
   // Function replacements, so "$" in a question is not read as a replacement pattern.
   const page = html
     .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(r.title)}</title>`)
-    .replace(/(<script type="text\/plain" id="bank-source">)[\s\S]*?(<\/script>)/, (_, a, b) => a + text.replace(/<(?=[/!s])/gi, "<\\") + b);
+    .replace(/(<script type="text\/plain" id="bank-source">)[\s\S]*?(<\/script>)/, (_, a, b) => a + text.replace(/<(?=[/!s])/gi, "<\\") + b)
+    .replace(/(<script type="application\/json" id="ui-source">)[\s\S]*?(<\/script>)/, (_, a, b) => a + (ui ? JSON.stringify(ui) : "") + b);
   writeFileSync(out, page);
-  console.log(`BUILT ${out}`);
+  console.log(`BUILT ${out}${ui ? ` (page in ${ui.lang})` : ""}`);
 }
