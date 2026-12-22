@@ -553,7 +553,7 @@ def _draw_code(s, d, step, cur):
 
 
 def _avatar(s, who, cx, cy):
-    c = s.c; col = {"assistant": BLUE, "code": ACC}.get(who, INK)
+    c = s.c; col = {"assistant": ACC, "code": BLUE}.get(who, INK)
     c.set_source_rgb(*col); c.arc(cx, cy, 28, 0, 6.2832); c.fill()
     draw_icon(s, {"assistant": "model", "code": "code"}.get(who, "user"), cx, cy, WHITE, True)
 
@@ -562,18 +562,19 @@ def _draw_chat(s, d, step, cur):
     """Chat bubbles. msgs: [(who, name, text, at, style)]; who = user | assistant | person | code. Users right, the rest left."""
     x, y = px(d["x"], d["y"]); w, h = d["w"] * UX, d["h"] * UY
     n = len(d["msgs"]); bw = w * 0.80 - 72
-    for z in (28, 26, 24, 22, 20):
-        hs = [len(s.wrap(m[2], bw - 56, z)) * z * 1.3 + 74 for m in d["msgs"]]
+    wrap = lambda t, z: [l for part in t.split("\n") for l in s.wrap(part, bw - 56, z)]   # keeps the line breaks of a prompt
+    for z in (34, 31, 28, 26, 24, 22, 20):
+        hs = [len(wrap(m[2], z)) * z * 1.3 + 64 for m in d["msgs"]]
         if sum(hs) + 24 * (n - 1) <= h: break
     yy = y + (h - sum(hs) - 24 * (n - 1)) / 2
     for (who, name, text, at, sty), bh in zip(d["msgs"], hs):
         if at <= step:
-            right = who == "user"; lines = s.wrap(text, bw - 56, z)
+            right = who == "user"; lines = wrap(text, z)
             bw2 = min(bw, max([s.width(l, z) for l in lines] + [s.width(name, 21, True)]) + 60)
             bx = x + w - 72 - bw2 if right else x + 72
-            fill = {"good": GOOD_BG, "bad": BAD_BG, "blue": BLUE_BG}.get(sty, CARD if right else BLUE_BG)
+            fill = {"good": GOOD_BG, "bad": BAD_BG, "blue": BLUE_BG}.get(sty, K["head"] if right else BLUE_BG)
             col = {"good": GOOD, "bad": BAD}.get(sty, INK)
-            s.rrect(bx, yy, bw2, bh, 22, fill=fill, stroke=ACC if (at == step and step > 1) else None, lw=5); s.reg(bx, yy, bw2, bh, "bubble")
+            s.rrect(bx, yy, bw2, bh, 22, fill=fill, stroke=ACC if (at == step and step > 1) else {"good": GOOD, "bad": BAD}.get(sty, EDGE), lw=5 if (at == step and step > 1) else 2.5); s.reg(bx, yy, bw2, bh, "bubble")
             _avatar(s, who, x + w - 28 if right else x + 28, yy + 30)
             s.text(name, bx + 28, yy + 34, 21, MUTED, bold=True)
             for k, ln in enumerate(lines):
