@@ -139,7 +139,8 @@ if len(one) >= 8:
         if k > 0.4 * len(one): NOTES.append(f"the answer is {'ABCD'[i]} in {k} of {len(one)}")
 if [r for r in allq if not r["even"]]: NOTES.append(f"options of uneven length in: {[r['n'] for r in allq if not r['even']]}")
 words = sum(spoken_words(b["say"]) for b in beats if b["say"])
-print(f"{len(allq)} questions, {len(beats)} slide states, about {words / 160 + len(allq) * 0.1:.0f} minutes. Theme: {EXAM.get('theme', 'default')}. Voice: {short_name(VOICE)}")
+print(f"{len(allq)} questions, {len(beats)} slide states, about {words / 160 + len(allq) * 0.1:.0f} minutes. Brand colour: {THEME.get('brand', 'none, neutral look')}. Voice: {short_name(VOICE)}")
+if not EXAM.get("theme"): NOTES.append('no colour chosen for this exam, so the look is neutral. Add "theme": {"brand": "#RRGGBB"}, or "theme": "neutral" if that is meant')
 if missing_letters(): PROBLEMS.append(f"no installed font has these letters, so they show as boxes: {missing_letters()}  Install a font for this script, such as Noto Sans")
 print(f"PROBLEMS: {len(PROBLEMS)}", *("  " + p for p in dict.fromkeys(PROBLEMS)), sep="\n"); print(*(f"NOTE: {n}" for n in NOTES), sep="\n")
 

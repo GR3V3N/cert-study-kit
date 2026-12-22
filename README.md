@@ -27,6 +27,8 @@ The more context you give it, the better the kit. If something important is miss
 
 Any certification whose exam body publishes what is tested (a blueprint, exam guide, syllabus or objectives list) and whose subject has reference material Claude can read: vendor exams such as AWS, Microsoft, Google Cloud, Salesforce and ServiceNow, and institute exams such as CompTIA, PMI and ISC2.
 
+Samples have so far been made for ServiceNow, Claude, Azure, AWS, NVIDIA, Google Cloud, Security+ and PMP exams. These are examples of what it has been tried with, not a list of what it supports.
+
 The method was developed on ServiceNow exams (CSA, CAD and the CIS family), so that is the best-tested path, and the skill ships with a ServiceNow profile as a worked example. For other exam bodies Claude builds the profile from the official pages at the start of each kit. Where the reference material is paywalled, such as a published standard, Claude works from what you supply and explains it in its own words.
 
 ## Why
@@ -134,7 +136,7 @@ Type a mode and options after the slash command, or just say the same thing in p
 |---|---|
 | `voice=` | Any first name from the voice table, a full edge-tts voice name, or `both` (Andrew and Jenny). Default: Andrew for the audiobook, Jenny for the video |
 | `questions=` | How many questions. Default 60 for a bank Claude writes, 40 for a video |
-| `theme=` | Look of the video: `servicenow`, `claude`, `default`, or another product. Default: the one that fits the exam |
+| `theme=` | Colour of the video and the quiz: `#RRGGBB`, a brand or `neutral`. By default Claude looks up a colour that fits your exam |
 | `length=` | `standard` (about an hour, default) or `short` (about 30 minutes, 15 questions in a video) |
 | `focus=` | A blueprint domain or topic to give extra depth |
 | `lang=` | Language of the whole kit: guide, audiobook, quiz, video and sources document. Defaults to the language you ask in. The quiz page is ready in English, Danish, German and Spanish, and Claude translates it for any other language |
@@ -246,7 +248,8 @@ cert-study-kit/                   the skill (this inner folder is what you insta
 ├── SKILL.md                      instructions Claude follows
 ├── assets/
 │   ├── practice-test.html        template for the quiz
-│   └── themes/                   colours for the video: default, servicenow, claude
+│   ├── themes/                   the neutral look; the exam's own colour goes on top
+│   └── ui/                       quiz page texts in Danish, German and Spanish
 ├── references/
 │   ├── question-bank-format.md   layout the quiz and the video read
 │   ├── question-writing.md       rules for writing a bank
@@ -257,6 +260,7 @@ cert-study-kit/                   the skill (this inner folder is what you insta
     ├── build_test.mjs            question bank to quiz
     ├── build_video.py            question bank to video
     ├── video_engine.py           drawing, measuring, voice and sync
+    ├── palette.py                all slide colours from one brand colour
     ├── voices.py                 first names for voices
     └── make_audio.py             script-to-MP3 renderer
 docs/                             images for this page

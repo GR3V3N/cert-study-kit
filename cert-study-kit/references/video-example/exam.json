@@ -2,7 +2,7 @@
   "code": "EXAMPLE",
   "name": "worked example (ServiceNow CAD, two of six domains)",
   "header": "ServiceNow CAD  ·  Question walkthrough",
-  "theme": "servicenow",
+  "theme": {"brand": "#2F5D9B", "list_button": "New"},
   "voice": "jenny",
   "bank": "EXAMPLE-Question-Bank.txt",
   "domains": [

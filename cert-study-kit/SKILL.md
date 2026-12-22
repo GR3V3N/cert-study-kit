@@ -67,7 +67,7 @@ The skill can be called with a mode, an exam code and options, in any order afte
 | `voice=` | A first name from the voice list in *Audio pipeline*, any full edge-tts voice name, or `both`. Default: `andrew` for the audiobook, `jenny` for the video | Which voice speaks. `both` renders the same script twice, with Andrew and with Jenny. An existing audiobook or video can be rendered again in another voice at any time, without rewriting anything |
 | `length=` | `standard` (default), `short` | `short` halves the targets: guide 3,500–5,500 words, script 4,000–5,000 words (about 30 minutes), 10–12 practice questions, a bank of 30, a video of 15 questions. Keep every blueprint domain; cut depth, not coverage |
 | `questions=` | A number | How many questions. Default: a bank of 60 in `full`, `guide` and `quiz`, and 40 in `video`. With a supplied bank it only limits the video; the quiz always uses the whole bank |
-| `theme=` | `default`, `servicenow`, `claude`, or a product name | Look of the video. Default: the one that fits the exam's product |
+| `theme=` | A colour (`#RRGGBB`), a brand or product name, or `neutral` | Colour of the video and the quiz. Default: chosen for each exam from its own brand. No company's colours are built in; see *Theme* in `references/video.md` |
 | `focus=` | A blueprint domain or topic | Gives that domain roughly double its blueprint share of the guide, the script and the practice questions. In `quiz` and `video` mode, all questions written or picked come from it; a supplied bank stays whole in the quiz. In the other modes the other domains are still covered |
 | `lang=` | A language name or code (default: the language of the request) | Language of everything produced: guide, script, audio, quiz (questions and the page itself), video and sources document. See *Other languages* |
 
@@ -151,6 +151,7 @@ The page lets the learner set the number of questions with a slider. Every new t
 
 1. **Build:** `node scripts/build_test.mjs <bank file> <CODE>-Practice-Test.html` (path relative to this skill's folder). It prints the number of questions, the domains and their weights, and stops if any question cannot be read. The bank's first line becomes the page title; use `<CODE> practice test`.
    - If it stops, or no weights are listed, correct the layout in a copy, and take missing weights from the blueprint. If a supplied bank has no answer for a question, leave that question out of the copy and report its number.
+   - Add `--color "#RRGGBB"` with the exam's brand colour (*Theme* in `references/video.md`); without it the page uses its own yellow.
    - Without Node: copy `assets/practice-test.html`, paste the bank into the empty `bank-source` script tag with every `</` written as `<\/`, and set the `<title>`.
 2. **Publish the page as an HTML artifact**, titled `<CODE> practice test`. Where artifacts are unavailable, deliver the file. When a kit is refreshed, update the same artifact, so that the learner's history stays with it.
 3. **In the delivery summary**, say how many questions there are and whether they were supplied or written here, that the 70% target is a placeholder and not the pass mark, and that history stays in the learner's own browser unless exported.
