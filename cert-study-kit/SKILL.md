@@ -69,7 +69,7 @@ The skill can be called with a mode, an exam code and options, in any order afte
 | `questions=` | A number | How many questions. Default: a bank of 60 in `full`, `guide` and `quiz`, and 40 in `video`. With a supplied bank it only limits the video; the quiz always uses the whole bank |
 | `theme=` | `default`, `servicenow`, `claude`, or a product name | Look of the video. Default: the one that fits the exam's product |
 | `focus=` | A blueprint domain or topic | Gives that domain roughly double its blueprint share of the guide, the script and the practice questions. In `quiz` and `video` mode, all questions written or picked come from it; a supplied bank stays whole in the quiz. In the other modes the other domains are still covered |
-| `lang=` | A language name or code (default: the language of the request) | Language of everything produced. Pick a matching voice with `edge-tts --list-voices`. Keep product names, exam terms and anything the exam shows on screen in the exam's own language |
+| `lang=` | A language name or code (default: the language of the request) | Language of everything produced: guide, script, audio, quiz (questions and the page itself), video and sources document. See *Other languages* |
 
 Options that do not apply to a mode are ignored, with one line saying so (for example `voice=` with `quiz`). State the mode and options you are using in one line before starting.
 
@@ -178,7 +178,7 @@ Needs `ffmpeg`, `ffprobe`, Node, and `pip install edge-tts cairocffi --break-sys
 - Acronyms: text-to-speech reads some as words and mangles others. Put spaces between the letters of the ones it mangles (`A C L`, `S N M P`, `I A M`), and leave alone the ones that are spoken as words or read fine (`REST`, `SLA`, `NATO`). When unsure, spell it out; a spelled acronym always reads correctly. Names with symbols are spoken: `mid underscore server`, `dot env`.
 - Opening paragraph: neutral welcome, name the exam, explain that Part N = section N, state the sources sentence, say how many parts. Closing: neutral strategy, then a final line `End of the <CODE> study guide audiobook.`
 - Shorter sentences sound more natural on every engine; break comma chains.
-- In a language other than English, keep the `Part <number in English words>.` opener on its own line before the translated title, because the audio script and the sync check split on it.
+- In a language other than English, see *Other languages* for the part openers.
 
 ## Audio pipeline (edge-tts, free)
 
@@ -204,6 +204,20 @@ Operational notes:
 - The service has over 300 voices and the list changes. `edge-tts --list-voices` prints the current one; filter by language code (`| grep da-DK`). Microsoft's browsable catalogue is at https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=tts, but it includes paid-only voices, so the command is the authority on what works here. When the user asks for a voice, accent or language not listed here, run it, offer two or three matches, and confirm the choice with the one-line smoke test before rendering a book. If the user asks what voices exist, show the filtered list instead of answering from memory.
 - Quality ceiling is "clear but somewhat flat"; for genuinely natural narration the options are paid cloud voices (ElevenLabs, Azure HD, Google Chirp HD, OpenAI TTS) or a GPU for open models. Kokoro (`kokoro-onnx`) runs on CPU as a free alternative but is not clearly better.
 - When editing a script after audio exists, delete the `.chunks` folder (or the affected segments) before rerunning, or the old audio is reused.
+
+## Other languages
+
+Everything the learner reads or hears is in the chosen language. Product names, exam terms and anything the exam shows on screen stay in the exam's own language. Write naturally in the language; do not translate an English draft sentence by sentence.
+
+| Part | What to do |
+|---|---|
+| Guide | Write it in the language. Keep the `## §N` numbering |
+| Script and audio | Put `Part <number in English words>.` alone on a line, and the translated title on the next (`Part one.` / `Del et. Fakta om eksamen.`). The audio script and the sync check split on that line; it is not read aloud. Set `TTS_VOICE` to a voice of that language from `edge-tts --list-voices`; the default voices speak English |
+| Question bank | Write questions, options and explanations in the language. The key may have a translated heading. Quality notes and the "choose two" check know only English wording, so check those points yourself |
+| Quiz page | `node scripts/build_test.mjs <bank> <out.html> --ui <language>`. Ready: `da`, `de`, `es`. For another language, run `node scripts/build_test.mjs --ui-keys > ui.json`, fill in every text, set `lang` and, for right-to-left, `dir` to `rtl`, and pass the file with `--ui`. Keep the `{marks}`. The build stops at anything missing. If the language has more than two plural forms, word those texts so that the number does not matter (`Questions: {n}`) |
+| Video and sources document | See *Another language* in `references/video.md` |
+
+Tell the user that the texts were written by Claude, and that a native speaker should look at anything they will publish.
 
 ## QA before delivery
 

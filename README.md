@@ -115,6 +115,7 @@ Type a mode and options after the slash command, or just say the same thing in p
 /cert-study-kit guide CSA length=short
 /cert-study-kit quiz SY0-701 focus="Security Operations"
 /cert-study-kit video SAA-C03 questions=20 voice=andrew
+/cert-study-kit AZ-104 lang=danish
 /cert-study-kit audio voice=emma       (with your script attached)
 ```
 
@@ -136,7 +137,7 @@ Type a mode and options after the slash command, or just say the same thing in p
 | `theme=` | Look of the video: `servicenow`, `claude`, `default`, or another product. Default: the one that fits the exam |
 | `length=` | `standard` (about an hour, default) or `short` (about 30 minutes, 15 questions in a video) |
 | `focus=` | A blueprint domain or topic to give extra depth |
-| `lang=` | Language of the kit; defaults to the language you ask in |
+| `lang=` | Language of the whole kit: guide, audiobook, quiz, video and sources document. Defaults to the language you ask in. The quiz page is ready in English, Danish, German and Spanish, and Claude translates it for any other language |
 
 A full kit takes a while. The research and writing come first, and a 60–75 minute audiobook then needs 20–40 minutes to render. A 40-question video usually needs 30 to 60 minutes on its own and uses much more of your Claude plan than the other modes, so it is only made when you ask for it.
 
