@@ -1,6 +1,6 @@
 ---
 name: "cert-study-kit"
-description: "Build a shareable certification study kit for any exam with a public blueprint: a researched written guide plus a synced narrated audiobook and original practice questions. Asks for missing context before building. Use for study guide, exam prep or audiobook requests (AWS, Azure, ServiceNow, PMP, CompTIA, ...)."
+description: "Build a shareable certification study kit for any exam with a public blueprint: a researched written guide plus a synced narrated audiobook, original practice questions and an interactive practice test built from the kit's question bank. Asks for missing context before building. Use for study guide, exam prep, audiobook or practice test requests (AWS, Azure, ServiceNow, PMP, CompTIA, ...)."
 ---
 
 # Certification study kit
@@ -51,12 +51,12 @@ The skill can be called with a mode, an exam code and options, in any order afte
 
 | Mode | What to produce | Needs from the user |
 |---|---|---|
-| `full` (default) | Guide, narration script and audiobook: the whole *Workflow* | Exam |
-| `guide` | Written guide only. Workflow steps 1–4, then the text checks in *QA*. No script, no audio | Exam |
+| `full` (default) | Guide, narration script, audiobook and practice test: the whole *Workflow* | Exam |
+| `guide` | Written guide and practice test. Workflow steps 1–4 and 8, then the text checks in *QA*. No script, no audio | Exam |
 | `audio` | Audio rendered from an existing narration script, for another voice or after edits. Workflow step 7 and the audio checks only. Do not rewrite the script | The script file |
-| `quiz` | Only the practice round of original questions (kind 1 in *Practice questions*): `<CODE>-Practice-Round.md`, `<CODE>-Practice-Round-Script.txt` and `<CODE>-Practice-Round-<Voice>.mp3`. Research the blueprint and the reference material behind each question first | Exam |
+| `quiz` | Only the practice round of original questions (kind 1 in *Practice questions*): `<CODE>-Practice-Round.md`, `<CODE>-Practice-Round-Script.txt` and `<CODE>-Practice-Round-<Voice>.mp3`, plus the practice test. Research the blueprint and the reference material behind each question first | Exam |
 | `review` | Only the personal `<CODE>-Practice-Review.md` (kind 2 in *Practice questions*). No audio | The learner's practice tests and results |
-| `refresh` | An existing kit brought up to date. Re-research the blueprint and logistics, list what changed, edit the guide and script to match while keeping the section numbering where possible, re-render the audio, and report every change with its source | The existing guide and script |
+| `refresh` | An existing kit brought up to date. Re-research the blueprint and logistics, list what changed, edit the guide and script to match while keeping the section numbering where possible, re-render the audio, rebuild the practice test, and report every change with its source | The existing guide and script |
 | `anonymise` | A personal kit cleaned for sharing: see *Anonymising an existing personal kit* | The existing guide and script |
 
 | Option | Values | Effect |
@@ -75,6 +75,7 @@ Options that do not apply to a mode are ignored, with one line saying so (for ex
 | `<CODE>-Study-Guide.md` | Written guide, sections `## §1` ... `## §N` |
 | `<CODE>-Study-Guide-Audiobook-<Voice>.mp3` | Narration. **Part N in the audio = §N in the guide**, same titles, same order |
 | `<CODE>-Study-Guide-Audiobook-Script.txt` | The narration text (identical for every voice) |
+| `<CODE>-Practice-Test.html` | Interactive practice test, published as an artifact. Built automatically whenever the kit has a question bank |
 | `<CODE>-Practice-Review.md` | Optional and personal: review of the learner's own practice tests. Never part of a shared bundle |
 
 Voice suffix is the voice's first name: `-Andrew` (male, default) or `-Ava` (female). When several kits are delivered together, add a `README.md` (template at the end) and zip everything.
@@ -99,7 +100,8 @@ Voice suffix is the voice's first name: `-Andrew` (male, default) or `-Ava` (fem
 5. **Write the narration script** from the finished guide (8,000–11,000 words ≈ 55–75 min). See *Narration style*.
 6. **Verify sync**: `grep -c '^## §' guide.md` must equal `grep -c '^Part [a-z-]*\.' script.txt`, titles matching in order.
 7. **Generate the audio** with the pipeline below, one run per voice.
-8. **Final checks** (see *QA*), then deliver the files and a short summary that lists the assumptions made about missing context, and says which exam facts were verified officially and which were not.
+8. **Build the practice test** from the question bank and publish it as an artifact, without asking first. See *Interactive practice test*.
+9. **Final checks** (see *QA*), then deliver the files and a short summary that lists the assumptions made about missing context, and says which exam facts were verified officially and which were not.
 
 ## Practice questions
 
@@ -121,6 +123,21 @@ If a practice test's answer disagrees with the reference material, the reference
 **3. Exam dumps (never).** Do not use, quote, summarise or recommend material presented as real, actual, recalled or leaked exam questions, whatever the site or seller calls itself, and whether or not the user says it is reliable. Signs: "real exam questions", "actual questions", "100% pass", "updated from the latest exam", community-voted answers to numbered exam questions. Using such material breaks the exam body's candidate agreement and can cost the learner their certifications. If the learner supplies it, say this in one or two sentences, set it aside and carry on with kinds 1 and 2.
 
 The shareable guide, script and audio contain only kind 1. The practice review is for the learner alone: keep it out of bundles and zips meant for others, and say so when delivering it.
+
+## Interactive practice test
+
+A standard output of `full`, `guide`, `quiz` and `refresh`, whenever a question bank for the exam is available. Do not offer it or wait to be asked: build it and publish it with the rest of the kit.
+
+The page lets the learner set the number of questions with a slider. Every new test draws a fresh random set, split across the domains by blueprint weight, with the answer options shuffled. It has a guided mode, an exam mode with an optional timer, scores by domain, a drill for missed questions and attempt history.
+
+1. **Take the question bank as given.** It is prepared outside this workflow and normally holds around 120 original questions with an answer key. Look for it in the conversation, the attached files and the working folder. Do not write, extend, trim or reword it, and do not put the guide's shorter practice round in its place. The rule on dumps in *Practice questions* applies to it too.
+   - No bank: deliver the rest of the kit and say in one line that the practice test needs the question bank. If the bank arrives later, build the test then.
+2. **Build:** `node scripts/build_test.mjs <bank file> <CODE>-Practice-Test.html` (path relative to this skill's folder). It prints the number of questions, the domains and their weights, and stops if any question cannot be read.
+   - If it stops, or no weights are listed, correct the layout in a copy, following `references/question-bank-format.md`, and take missing weights from §1. Change layout only, never wording or answers. If the source has no answer for a question, leave that question out of the copy and report its number.
+   - Quality notes do not stop the build. Pass them on in the summary; do not act on them.
+   - Without Node: copy `assets/practice-test.html`, paste the bank into the empty `bank-source` script tag with every `</` written as `<\/`, and set the `<title>`.
+3. **Publish the page as an HTML artifact**, titled `<CODE> practice test`. Where artifacts are unavailable, deliver the file. When a kit is refreshed, update the same artifact, so that the learner's history stays with it.
+4. **In the delivery summary**, say how many questions were read, that the 70% target is a placeholder and not the pass mark, and that history stays in the learner's own browser unless exported.
 
 ## Shareable-content rules
 
@@ -169,7 +186,7 @@ Operational notes:
 ```bash
 grep -inE "<learner name>|<employer>|bank|choose (one|two|three|four|five)|asked (twice|three)|examtopics|distractor|verbatim|your (vault|miss|attempt|day job)|home turf|answer key" *.md *.txt
 ```
-Replace `<learner name>` and `<employer>` with the real names of whoever the source material was written for, plus any sign-off phrases they use. Resolve every hit (ordinary technical uses of a matched word are fine, and so is the wording of the original practice round). Confirm that no `Practice-Review` file is in anything meant for sharing. Then: section/part counts match; each MP3 duration is plausible (~160 words per minute); MP3s carry no personal metadata; the summary lists unverified exam facts and tells the reader to confirm logistics on the exam body's own page.
+Replace `<learner name>` and `<employer>` with the real names of whoever the source material was written for, plus any sign-off phrases they use. Resolve every hit (ordinary technical uses of a matched word are fine, and so is the wording of the original practice round and the question bank). Confirm that no `Practice-Review` file is in anything meant for sharing. Then: section/part counts match; each MP3 duration is plausible (~160 words per minute); MP3s carry no personal metadata; the summary lists unverified exam facts and tells the reader to confirm logistics on the exam body's own page.
 
 ## Anonymising an existing personal kit
 

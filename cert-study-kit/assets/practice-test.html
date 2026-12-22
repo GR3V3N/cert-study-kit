@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam practice</title>
+<meta name="claude:search" content="An interactive practice exam built from a pasted question bank: each test draws a random, domain-balanced set of multiple-choice questions with shuffled options. Guided mode explains each answer; exam mode is timed and scored at the end. It tracks attempts, accuracy by domain and missed questions to drill, in a clean black, white and grey layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#f0f0ec);--plane:light-dark(#d8d8d4,#2b2b29);--soft:light-dark(#efefec,#232321);--line:light-dark(#c4c4bf,#41413d);--mut:light-dark(#585852,#a8a8a0);--yel:#ffe600;--ok:light-dark(#17703c,#72d79d);--okbg:light-dark(#e3f3e8,#1d3326);--bad:light-dark(#b3261e,#ff8f86);--badbg:light-dark(#fbe7e5,#3a2120)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-block:18px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between}
+header b{font-size:18px;font-weight:700}
+header span{color:var(--mut);font-size:14px}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.2;margin:0 0 14px;font-weight:600}
+h3{font-size:17px;margin:0 0 8px;font-weight:600}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}.small{font-size:14px}
+button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:10px 18px;border-radius:2px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid #2f6fdf;outline-offset:2px}
+button.link{border:0;padding:10px 0;text-decoration:underline;font-weight:500}
+input[type=number]{font:inherit;font-size:16px;width:90px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px}
+input[type=search]{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px}
+textarea{font:14px/1.45 ui-monospace,Consolas,monospace;width:100%;min-height:320px;padding:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.plane{background:var(--plane);padding:clamp(18px,3vw,32px)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:2px}
+.seg label{display:block;position:relative;padding:10px 12px;cursor:pointer;min-height:44px}
+.seg label+label{border-left:1.5px solid var(--ink)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.seg small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 0;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.field{margin-bottom:18px}.field>.lab{font-weight:600;display:block;margin-bottom:6px}
+.big{font-size:clamp(44px,7vw,84px);line-height:1;font-weight:600;letter-spacing:-.02em}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 4.5em}.bar .track{grid-column:1/-1;grid-row:2}}
+.track{position:relative;height:14px;background:var(--soft);border:1px solid var(--line)}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.fill.y{background:var(--yel);box-shadow:inset 0 0 0 1px #00000030}
+.tgt{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.stat div{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:600}
+.stat span{font-size:14px;color:var(--mut)}
+section+section{margin-top:28px}
+.qtop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.qtop .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.prog{height:8px;background:var(--soft)}.prog i{display:block;height:100%;background:var(--yel);transition:width .25s}
+.tag{display:inline-block;font-size:14px;font-weight:600;background:var(--plane);padding:3px 10px;border-radius:2px}
+.timer{font-variant-numeric:tabular-nums;font-weight:600}.timer.low{color:var(--bad)}
+.qwrap{max-width:860px;margin:0 auto}
+.qtext{font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:500;margin:14px 0 22px}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;font-weight:500;border:1.5px solid var(--line);background:var(--bg);padding:12px 14px;min-height:56px;border-radius:2px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{display:grid;place-items:center;width:34px;height:34px;border:1.5px solid currentColor;border-radius:50%;font-weight:700;font-size:15px}
+.opt.sel{border-color:var(--ink);background:var(--plane)}
+.opt.sel .k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt.multi .k{border-radius:3px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.opt:disabled{cursor:default;opacity:1}
+.opt em{font-style:normal;font-size:13px;font-weight:700}.opt.right em{color:var(--ok)}.opt.wrong em{color:var(--bad)}
+.fb{margin-top:20px;padding:16px 18px;border-left:5px solid var(--ok);background:var(--okbg)}
+.fb.no{border-color:var(--bad);background:var(--badbg)}
+.qnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:24px}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-top:12px}
+.navgrid button{min-height:42px;padding:0;font-size:14px;border-width:1px;border-color:var(--line)}
+.navgrid .a{background:var(--plane);border-color:var(--plane)}.navgrid .f{box-shadow:inset 0 -4px 0 var(--bad)}.navgrid .c{border:2px solid var(--ink)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.hint{font-size:14px;color:var(--mut);margin-top:16px}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-bottom-width:2px;padding:0 5px;border-radius:3px}
+.rev{list-style:none;padding:0;margin:0}
+.rev>li{padding:16px 0;border-top:1px solid var(--line)}
+.rev .meta{font-size:14px;color:var(--mut);margin-bottom:4px}
+.rev .q{font-weight:600;margin-bottom:8px}
+.rev .ans{display:grid;gap:4px;font-size:15px;margin-bottom:6px}
+.bad{color:var(--bad)}.good{color:var(--ok)}
+.tabs{display:flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:2px;margin-bottom:6px}
+.tabs button{border:0;border-radius:0}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hist{display:grid;gap:8px}
+.hist .bar{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.5em}
+@media(max-width:520px){.hist .bar{grid-template-columns:minmax(0,1fr) 4.5em}}
+.hist .drill{opacity:.65}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:20}
+.dlg>div{background:var(--bg);color:var(--ink);max-width:520px;width:100%;padding:24px;border:1.5px solid var(--ink)}
+.empty{border:1.5px dashed var(--line);padding:20px;color:var(--mut)}
+.warn{border-left:5px solid var(--bad);background:var(--badbg);padding:12px 16px;margin:12px 0}
+.warn ul{margin:6px 0 0;padding-left:1.2em;font-size:14px}
+footer.band{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><b id="htitle">Exam practice</b><span id="sync"></span></div></header>
+<main id="app"><div class="band"><div class="wrap"><p class="mut">Loading…</p></div></div></main>
+<footer class="band"><div class="wrap">Practice tests are drawn at random from the question bank loaded in this page. Answers and explanations come from the bank's own answer key.</div></footer>
+<div id="dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div><h2 id="dlgT"></h2><p id="dlgB"></p><textarea id="dlgTxt" hidden style="min-height:160px;margin-bottom:12px" aria-label="Text"></textarea><div class="row"><button id="dlgOk" class="pri">OK</button><button id="dlgNo">Cancel</button></div></div></div>
+
+<!-- QUESTION BANK: filled by scripts/build_test.mjs. Leave empty to start on the paste screen. -->
+<script type="text/plain" id="bank-source"></script>
+
+<script>
+{
+/* ================= parser (rules: references/question-bank-format.md) ================= */
+function parseBank(text){
+  const lines = String(text).replace(/<\\([\/!s])/gi, '<$1').split(/\r?\n/).map(l => l.replace(/\u00a0/g, ' ').trim());
+  const warnings = [], weights = {}, order = [];
+  const title = (lines.find(l => l) || 'Exam practice').slice(0, 90);
+  const isHeading = l => l.length <= 60 && !/[.?:;,]$/.test(l) && !/\t/.test(l);
+  const reQ = /^(\d+)[.)]\s+(.+)$/, reO = /^([A-H])[.)]\s+(.+)$/;
+  const reK = /^(\d+)[.)]\s*([A-H](?:\s*(?:,|&|and)\s*[A-H])*)\s*(?:[—–:\-]+\s*(.*))?$/i;
+  const reA = /^(?:correct\s+)?answers?\s*[:\-–—]?\s*([A-H](?:\s*(?:,|&|and)\s*[A-H])*)\s*(?:[.—–:\-]+\s*(.*))?$/i;
+  const toIdx = s => s.toUpperCase().match(/\b[A-H]\b/g).map(c => c.charCodeAt(0) - 65);
+  const firstQ = lines.findIndex(l => reQ.test(l));
+  let keyAt = lines.findIndex((l, i) => i > firstQ && l.length <= 60 && /^answers?\b/i.test(l) && !reA.test(l));
+  if(keyAt < 0) keyAt = lines.length;
+  for(const l of lines.slice(0, keyAt)){
+    const c = l.split(/\t+/);
+    if(c.length >= 2 && /^\d+(\.\d+)?\s*%$/.test(c[1].trim())) weights[c[0].trim()] = parseFloat(c[1]);
+  }
+  const known = new Set(Object.keys(weights));
+  const qs = []; let cur = null, dom = null, started = false;
+  const nextLine = i => { for(let j = i+1; j < keyAt; j++) if(lines[j]) return lines[j]; return '' };
+  for(let i = 0; i < keyAt; i++){
+    const l = lines[i]; if(!l) continue;
+    let m;
+    if(known.has(l) && (started || reQ.test(nextLine(i)))){ dom = l; cur = null; continue }
+    if((m = l.match(reQ))){
+      cur = {n: +m[1], d: dom || 'General', q: m[2], o: []}; qs.push(cur); started = true; continue;
+    }
+    if(cur && cur.o.length && !cur.k && (m = l.match(reA))){ cur.k = {a: toIdx(m[1]), x: (m[2] || '').trim()}; continue }
+    if(cur && !cur.k && (m = l.match(reO))){
+      if(m[1].charCodeAt(0) - 65 !== cur.o.length) warnings.push(`Question ${cur.n}: option ${m[1]} is out of order`);
+      cur.o.push(m[2]); continue;
+    }
+    if(isHeading(l) && !/^explanation\b/i.test(l) && reQ.test(nextLine(i))){ dom = l; cur = null; continue }
+    if(!started) continue;
+    if(cur && cur.k){ cur.k.x = (cur.k.x + ' ' + l.replace(/^explanation\s*:\s*/i, '')).trim(); continue }
+    if(cur){ if(cur.o.length) cur.o[cur.o.length-1] += ' ' + l; else cur.q += ' ' + l }
+  }
+  const key = {}; let lastK = null;
+  for(const l of lines.slice(keyAt+1)){
+    if(!l) continue;
+    const m = l.match(reK);
+    if(m){ lastK = key[+m[1]] = {a: toIdx(m[2]), x: (m[3] || '').trim()}; continue }
+    if(known.has(l) || qs.some(q => q.d === l)){ lastK = null; continue }
+    if(lastK) lastK.x = (lastK.x + ' ' + l).trim();
+  }
+  const seen = new Set(), out = [];
+  for(const q of qs){
+    if(seen.has(q.n)){ warnings.push(`Question ${q.n} appears twice; the second copy was skipped`); continue }
+    seen.add(q.n);
+    const k = key[q.n] || q.k;
+    if(q.o.length < 2){ warnings.push(`Question ${q.n} has fewer than two options and was skipped`); continue }
+    if(!k){ warnings.push(`Question ${q.n} has no entry in the answer key and was skipped`); continue }
+    if(k.a.some(i => i >= q.o.length)){ warnings.push(`Question ${q.n}: answer points to an option that does not exist; skipped`); continue }
+    const ch = q.q.match(/choose\s+(two|three|four|2|3|4)/i);
+    if(ch){ const want = {two:2,three:3,four:4}[ch[1].toLowerCase()] || +ch[1]; if(want !== k.a.length) warnings.push(`Question ${q.n} says choose ${ch[1]} but the key gives ${k.a.length} answer(s)`) }
+    out.push({n: q.n, d: q.d, q: q.q, o: q.o, a: [...new Set(k.a)], x: k.x});
+    if(!order.includes(q.d)) order.push(q.d);
+  }
+  for(const n of Object.keys(key)) if(!seen.has(+n)) warnings.push(`Answer key has an entry for ${n} but there is no such question`);
+  return {title, questions: out, domains: order.map(d => ({name: d, weight: weights[d] ?? null, count: out.filter(q => q.d === d).length})), warnings};
+}
+
+/* ================= storage: Claude artifact storage, then localStorage, then memory ================= */
+const mem = {};
+let storeKind = 'memory';
+try{ localStorage.setItem('xp.t', '1'); localStorage.removeItem('xp.t'); storeKind = 'browser' }catch{}
+if(window.storage && typeof window.storage.get === 'function') storeKind = 'artifact';
+const KV = {
+  async get(k){
+    try{ if(storeKind === 'artifact'){ const r = await window.storage.get(k); if(r && r.value != null) return JSON.parse(r.value) } }catch{}
+    try{ const v = localStorage.getItem(k); if(v) return JSON.parse(v) }catch{}
+    return k in mem ? mem[k] : null;
+  },
+  async set(k, v){
+    mem[k] = v; const s = JSON.stringify(v);
+    try{ if(storeKind === 'artifact') await window.storage.set(k, s) }catch{}
+    try{ localStorage.setItem(k, s) }catch{}
+  },
+  async del(k){ delete mem[k]; try{ if(storeKind === 'artifact') await window.storage.delete(k) }catch{} try{ localStorage.removeItem(k) }catch{} }
+};
+const hash = s => { let h = 5381; for(let i = 0; i < s.length; i++) h = (h*33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) };
+
+/* ================= state ================= */
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = 'ABCDEFGH';
+// A bank is identified by its title and a question by its wording, so editing one question keeps the rest of the history.
+const bankId = title => hash(title.trim().toLowerCase());
+const qId = q => hash([q.q, ...q.o].join('|').toLowerCase().replace(/\s+/g, ' '));
+let B = null, byN = {}, DOM = [], src = '', bid = '', builtIn = '', activeKey = 'xp.active';
+let attempts = [], prefs = {count:72, mode:'practice', timer:false, mins:90, smart:true, target:70};
+let S = null, view = 'home', lastId = null, resFilter = 'missed', bankQ = '', bankD = '', tick = null;
+
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a };
+const pct = (c, t) => t ? Math.round(100*c/t) : 0;
+const mmss = s => { s = Math.max(0, Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h? h+':'+String(m).padStart(2,'0') : m)+':'+String(x).padStart(2,'0') };
+const fmtDate = t => new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+const tests = () => attempts.filter(a => a.kind === 'test').sort((a,b) => a.at-b.at);
+const K = k => 'xp.' + bid + '.' + k;
+const elapsed = () => S ? Math.floor((Date.now()-S.t0)/1000) : 0;
+const saveSession = () => { if(S) S.el = elapsed(); KV.set(K('session'), S) };
+const savePrefs = () => KV.set('xp.prefs', prefs);
+const saveAttempts = () => KV.set(K('attempts'), attempts);
+
+function stats(){
+  const st = {};
+  for(const a of attempts.slice().sort((x,y) => x.at-y.at))
+    for(const [n, ok] of a.res){ if(!byN[n]) continue; const s = st[n] || (st[n] = {seen:0, wrong:0, last:null}); s.seen++; if(!ok) s.wrong++; s.last = !!ok }
+  return st;
+}
+function weightOf(d){ const w = DOM.find(x => x.name === d); return w && w.weight != null ? w.weight : null }
+
+/* ================= dialog ================= */
+function ask(title, body, ok='OK', cancel='Cancel', text=null){
+  return new Promise(res => {
+    $('#dlgT').textContent = title; $('#dlgB').textContent = body;
+    const ta = $('#dlgTxt'); ta.hidden = text === null; ta.value = text || '';
+    $('#dlgOk').textContent = ok; $('#dlgNo').textContent = cancel; $('#dlgNo').hidden = !cancel;
+    $('#dlg').hidden = false; (text !== null ? ta : $('#dlgOk')).focus();
+    const done = v => { $('#dlg').hidden = true; $('#dlgOk').onclick = $('#dlgNo').onclick = null; res(v && text !== null ? ta.value : v) };
+    $('#dlgOk').onclick = () => done(true); $('#dlgNo').onclick = () => done(false);
+  });
+}
+
+/* ================= bank loading ================= */
+async function useBank(text, persistAsActive){
+  const r = parseBank(text);
+  if(!r.questions.length) return r;
+  B = r; src = text; bid = bankId(r.title); r.questions.forEach(q => q.id = qId(q)); byN = Object.fromEntries(r.questions.map(q => [q.id, q])); DOM = r.domains;
+  document.title = r.title; $('#htitle').textContent = r.title;
+  attempts = (await KV.get(K('attempts'))) || [];
+  S = await KV.get(K('session'));
+  if(S && !(S.items || []).every(x => byN[x.n])) S = null;
+  if(S) S.t0 = Date.now() - (S.el || 0)*1000;
+  if(persistAsActive) await KV.set(activeKey, text);
+  prefs.count = Math.min(prefs.count, r.questions.length);
+  $('#sync').textContent = r.questions.length + ' questions · ' + (storeKind === 'memory' ? 'history lasts only while this page is open (use Export to keep it)' : 'history saved ' + (storeKind === 'artifact' ? 'with this artifact' : 'in this browser'));
+  return r;
+}
+
+/* ================= picking ================= */
+function pick(count, smart){
+  const st = stats(), qsAll = B.questions, tot = qsAll.length;
+  count = Math.max(1, Math.min(tot, count|0));
+  const hasW = DOM.every(d => d.weight != null);
+  const sumW = DOM.reduce((s, d) => s + (hasW ? d.weight : d.count), 0);
+  const q = DOM.map(d => { const e = count * (hasW ? d.weight : d.count) / sumW; return {d: d.name, c: d.count, f: Math.min(d.count, Math.floor(e)), r: e - Math.floor(e)} });
+  let rem = count - q.reduce((s, x) => s + x.f, 0);
+  // Places left after rounding down go out at random by fraction, so a short test does not always skip the same domains.
+  for(const x of q.map(x => (x.k = x.r > 0 ? Math.random() ** (1/x.r) : -1, x)).sort((a,b) => b.k-a.k)){ if(rem <= 0) break; if(x.f < x.c){ x.f++; rem-- } }
+  while(rem > 0){ const x = q.filter(y => y.f < y.c).sort((a,b) => (a.f/a.c)-(b.f/b.c))[0]; if(!x) break; x.f++; rem-- }
+  const out = [];
+  for(const x of q){
+    const items = qsAll.filter(b => b.d === x.d).map(b => {
+      const s = st[b.id];
+      const w = !smart ? 1 : !s ? 4 : 1 + 3*(s.wrong/s.seen) + (s.last === false ? 3 : 0);
+      return {n: b.id, k: Math.random() ** (1/w)};
+    }).sort((a,b) => b.k-a.k);
+    out.push(...items.slice(0, x.f).map(i => i.n));
+  }
+  return shuffle(out);
+}
+function begin(nums, mode, kind, limitSecs){
+  S = {items: nums.map(n => ({n, o: shuffle([...byN[n].o.keys()]), p: [], done: false, flag: false})), i: 0, mode, kind, t0: Date.now(), el: 0, lim: limitSecs || 0};
+  view = 'quiz'; saveSession(); render(); window.scrollTo(0, 0);
+}
+
+/* ================= views ================= */
+function render(){
+  clearInterval(tick); tick = null;
+  if(!B || view === 'load') return renderLoad();
+  if(view === 'quiz' && S) return renderQuiz();
+  if(view === 'result') return renderResult();
+  if(view === 'bank') return renderBank();
+  view = 'home'; renderHome();
+}
+
+function renderLoad(msg){
+  app.innerHTML = `<div class="band"><div class="wrap grid">
+  <div>
+    <h1>Turn a question bank into a practice test</h1>
+    <p>Paste the questions followed by the answer key. The format:</p>
+    <pre class="plane small" style="white-space:pre-wrap;margin:0 0 14px">Title of the bank
+Domain	Weight	Count      (optional table, tab-separated)
+Networking	40%	12
+
+Networking                 (domain heading)
+1. Question text? (Choose two.)
+A. Option
+B. Option
+C. Option
+
+Answer key and explanations
+1. A, C — Why these are right.</pre>
+    <p class="small mut">Domain headings are optional; without them everything goes under "General". Questions that say "Choose two" get checkboxes. ${B ? '' : 'Nothing is uploaded: the bank stays in this page.'}</p>
+    ${B ? '<button class="link" id="cancelLoad">Back to the current bank</button>' : ''}
+  </div>
+  <div>
+    <label for="src" class="lab" style="font-weight:600;display:block;margin-bottom:6px">Question bank</label>
+    <textarea id="src" placeholder="Paste the full question bank and answer key here"></textarea>
+    ${msg || ''}
+    <div class="row" style="margin-top:12px"><button class="pri" id="parse">Build the test</button>${builtIn && src !== builtIn ? '<button id="builtin">Use the built-in bank</button>' : ''}</div>
+  </div></div></div>`;
+  $('#parse').onclick = async () => {
+    const t = $('#src').value;
+    const r = parseBank(t);
+    if(!r.questions.length){ renderLoad(`<div class="warn"><b>No questions could be read.</b> Check that questions start with "1.", options with "A.", and that the answer key follows a line starting "Answer key".${r.warnings.length ? '<ul>' + r.warnings.slice(0, 12).map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>' : ''}</div>`); $('#src').value = t; return }
+    if(S && !(await ask('Load this bank?', 'Your test in progress on the current bank stays saved with that bank.', 'Load'))) return;
+    await useBank(t, true); view = 'home'; render();
+  };
+  if($('#cancelLoad')) $('#cancelLoad').onclick = () => { view = 'home'; render() };
+  if($('#builtin')) $('#builtin').onclick = async () => { await KV.del(activeKey); await useBank(builtIn, false); view = 'home'; render() };
+}
+
+function renderHome(){
+  const st = stats(), T = tests(), seen = Object.keys(st).length, tot = B.questions.length;
+  const still = B.questions.filter(b => st[b.id] && st[b.id].last === false).map(b => b.id);
+  const last = T[T.length-1], best = T.reduce((m, a) => Math.max(m, pct(a.correct, a.n)), 0);
+  const presets = [...new Set([20, 50, 70, 72, 75, tot].filter(n => n <= tot))];
+  const resume = S ? `<div class="plane" style="background:var(--yel);color:#111;margin-bottom:20px"><h3>Test in progress</h3><p>${S.kind==='drill'?'Drill':'Test'} · ${S.mode==='exam'?'Exam mode':'Guided mode'} · ${S.items.filter(i=>i.p.length).length} of ${S.items.length} answered</p><div class="row"><button id="resume" style="background:#111;color:#fff;border-color:#111">Resume</button><button id="discard" style="border-color:#111;color:#111">Discard</button></div></div>` : '';
+  const warn = B.warnings.length ? `<details class="warn"><summary>${B.warnings.length} note${B.warnings.length>1?'s':''} from reading the bank</summary><ul>${B.warnings.map(w => '<li>' + esc(w) + '</li>').join('')}</ul></details>` : '';
+  const domRows = DOM.map(d => {
+    const qs = B.questions.filter(b => b.d === d.name), ok = qs.filter(b => st[b.id] && st[b.id].last).length;
+    return `<div class="bar"><span>${esc(d.name)}${d.weight != null ? ` <span class="mut small">${d.weight}%</span>` : ''}</span><div class="track"><div class="fill" style="width:${pct(ok, qs.length)}%"></div></div><span class="num">${ok}/${qs.length}</span></div>`;
+  }).join('');
+  let tn = 0;
+  const histRows = attempts.slice().sort((a,b) => a.at-b.at).map(a => {
+    const p = pct(a.correct, a.n), lab = a.kind === 'test' ? 'Test ' + (++tn) : 'Drill';
+    return `<div class="bar ${a.kind==='drill'?'drill':''}"><span>${lab} <span class="mut small">${esc(fmtDate(a.at))} · ${a.n} q${a.mode==='exam'?' · exam':''}</span></span><div class="track"><div class="fill ${a.kind==='test'?'y':''}" style="width:${p}%"></div><div class="tgt" style="left:${prefs.target}%"></div></div><span class="num">${p}%</span></div>`;
+  }).join('');
+  app.innerHTML = `<div class="band"><div class="wrap grid">
+  <div>
+    <h1>${esc(B.title)}</h1>
+    <p class="mut">${tot} questions across ${DOM.length} domain${DOM.length>1?'s':''}. Each test draws a fresh random set${DOM.length > 1 ? ', balanced across domains' + (DOM.every(d => d.weight != null) ? ' by blueprint weight' : '') : ''}, with the answer options shuffled.</p>
+    ${warn}${resume}
+    <form class="plane" id="setup">
+      <div class="field"><span class="lab">Number of questions: <span id="cntOut">${Math.min(prefs.count, tot)}</span></span>
+        <input type="range" id="cnt" min="1" max="${tot}" step="1" value="${Math.min(prefs.count, tot)}" aria-label="Number of questions">
+        <div class="row small">${presets.map(n => `<button type="button" class="preset" data-n="${n}" style="padding:6px 12px;font-size:14px">${n === tot ? 'All ' + tot : n}</button>`).join('')}</div>
+      </div>
+      <div class="field"><span class="lab">Mode</span>
+        <div class="seg">
+          <label><input type="radio" name="mode" id="mPrac" value="practice" ${prefs.mode==='practice'?'checked':''}>Guided<small>See the answer and why after each question</small></label>
+          <label><input type="radio" name="mode" id="mExam" value="exam" ${prefs.mode==='exam'?'checked':''}>Exam<small>No feedback until you submit; flag and jump around</small></label>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="smart" ${prefs.smart?'checked':''}><span><b>Favour new and missed questions</b><br><span class="small mut">Unseen questions and ones you got wrong last time are more likely to be drawn.</span></span></label>
+      <div class="row" style="margin-bottom:18px">
+        <label class="chk" style="flex:1 1 auto"><input type="checkbox" id="timer" ${prefs.timer?'checked':''}><span><b>Time limit</b></span></label>
+        <label class="row small" style="gap:8px"><input type="number" id="mins" min="1" max="600" value="${prefs.mins}" aria-label="Minutes"> minutes</label>
+      </div>
+      <button class="pri" type="submit" style="width:100%">Start a test</button>
+    </form>
+    <div class="row" style="margin-top:12px;gap:0 22px"><button class="link" id="toBank">Study all ${tot} questions</button><button class="link" id="toLoad">Load a different bank</button></div>
+  </div>
+  <div>
+    <h2>Your progress</h2>
+    <div class="stat">
+      <div><b>${T.length}</b><span>tests taken</span></div>
+      <div><b>${last ? pct(last.correct, last.n) + '%' : '–'}</b><span>last test${best && T.length > 1 ? ' · best ' + best + '%' : ''}</span></div>
+      <div><b>${seen}<span class="mut" style="font-size:.55em">/${tot}</span></b><span>questions seen</span></div>
+    </div>
+    <section><h3>Right the last time you saw them, by domain</h3><div class="bars">${domRows}</div></section>
+    <section><h3>Still missed</h3>${still.length
+      ? `<p>${still.length} question${still.length>1?'s':''} you got wrong the last time.</p><button id="drill">Drill ${still.length} missed question${still.length>1?'s':''}</button>`
+      : `<p class="mut">${seen ? 'Nothing outstanding.' : 'Questions you miss collect here for a focused drill.'}</p>`}</section>
+    <section><div class="row" style="justify-content:space-between"><h3 style="margin:0">Attempts</h3><label class="row small" style="gap:8px">Target <input type="number" id="target" min="1" max="100" value="${prefs.target}" aria-label="Target score percent">%</label></div>
+      <div class="hist" style="margin-top:10px">${histRows || '<div class="empty">No attempts yet. Scores line up here, with your target marked in red.</div>'}</div>
+      <div class="row" style="gap:0 22px"><button class="link small" id="export">Export history</button><button class="link small" id="import">Import history</button>${attempts.length ? '<button class="link small" id="reset">Clear history</button>' : ''}</div></section>
+  </div></div></div>`;
+
+  const cnt = $('#cnt');
+  cnt.oninput = () => { prefs.count = +cnt.value; $('#cntOut').textContent = cnt.value; savePrefs() };
+  document.querySelectorAll('.preset').forEach(b => b.onclick = () => { cnt.value = b.dataset.n; cnt.oninput() });
+  document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = () => { prefs.mode = r.value; savePrefs() });
+  $('#smart').onchange = e => { prefs.smart = e.target.checked; savePrefs() };
+  $('#timer').onchange = e => { prefs.timer = e.target.checked; savePrefs() };
+  $('#mins').onchange = e => { prefs.mins = Math.max(1, Math.min(600, +e.target.value || 90)); savePrefs() };
+  $('#target').onchange = e => { prefs.target = Math.max(1, Math.min(100, +e.target.value || 70)); savePrefs(); render() };
+  $('#setup').onsubmit = async e => {
+    e.preventDefault();
+    if(S && !(await ask('Start a new test?', 'Your test in progress will be discarded.', 'Start new', 'Keep it'))) return;
+    begin(pick(+cnt.value, prefs.smart), prefs.mode, 'test', prefs.timer ? prefs.mins*60 : 0);
+  };
+  $('#toBank').onclick = () => { view = 'bank'; render(); window.scrollTo(0, 0) };
+  $('#toLoad').onclick = () => { view = 'load'; render(); window.scrollTo(0, 0) };
+  if($('#drill')) $('#drill').onclick = async () => {
+    if(S && !(await ask('Start a drill?', 'Your test in progress will be discarded.', 'Start drill', 'Keep it'))) return;
+    begin(shuffle(still.slice()), 'practice', 'drill', 0);
+  };
+  if($('#resume')) $('#resume').onclick = () => { S.t0 = Date.now() - S.el*1000; view = 'quiz'; render() };
+  if($('#discard')) $('#discard').onclick = async () => { if(await ask('Discard this test?', 'Your answers in it will not be saved.', 'Discard')){ S = null; saveSession(); render() } };
+  if($('#reset')) $('#reset').onclick = async () => { if(await ask('Clear all history?', 'This removes every saved attempt for this bank. It cannot be undone.', 'Clear history')){ attempts = []; saveAttempts(); render() } };
+  $('#export').onclick = async () => {
+    const txt = JSON.stringify({bank: bid, attempts});
+    try{ await navigator.clipboard.writeText(txt); await ask('History copied', 'Paste it somewhere safe. Use Import history to bring it back.', 'OK', '') }
+    catch{ await ask('Copy your history', 'Select all the text below and copy it.', 'Done', '', txt) }
+  };
+  $('#import').onclick = async () => {
+    const t = await ask('Import history', 'Paste exported history below. Attempts already here are kept.', 'Import', 'Cancel', '');
+    if(!t) return;
+    try{
+      const d = JSON.parse(t);
+      if(d.bank !== bid){ await ask('Could not import', 'That history belongs to a different question bank. Open that bank first.', 'OK', ''); return }
+      const add = (d.attempts || []).filter(a => a && a.id && Array.isArray(a.res));
+      const have = new Set(attempts.map(a => a.id)); attempts.push(...add.filter(a => !have.has(a.id))); saveAttempts(); render();
+    }catch{ ask('Could not import', 'That text is not exported history from this page.', 'OK', '') }
+  };
+}
+
+function isRight(it){ return same(it.p, byN[it.n].a) }
+
+function renderQuiz(){
+  clearInterval(tick); tick = null;
+  const it = S.items[S.i], q = byN[it.n], multi = q.a.length > 1, exam = S.mode === 'exam';
+  const reveal = !exam && it.done, answered = S.items.filter(x => exam ? x.p.length : x.done).length;
+  const last = S.i === S.items.length-1;
+  const opts = it.o.map((orig, pos) => {
+    let cls = 'opt' + (multi ? ' multi' : ''), note = '';
+    if(reveal){
+      if(q.a.includes(orig)){ cls += ' right'; note = it.p.includes(orig) ? 'Your answer' : 'Correct' }
+      else if(it.p.includes(orig)){ cls += ' wrong'; note = 'Your answer' }
+    } else if(it.p.includes(orig)) cls += ' sel';
+    return `<li><button class="${cls}" data-o="${orig}" ${reveal?'disabled':''} aria-pressed="${it.p.includes(orig)}"><span class="k">${L[pos]}</span><span>${esc(q.o[orig])}</span><em>${note}</em></button></li>`;
+  }).join('');
+  const ok = reveal && isRight(it);
+  const letters = it.o.map((o, pos) => q.a.includes(o) ? L[pos] : null).filter(Boolean).join(' and ');
+  const fb = reveal ? `<div class="fb ${ok?'':'no'}" role="status"><h3>${ok ? 'Correct' : 'Not quite. The answer is ' + letters}</h3>${q.x ? `<p style="margin:0">${esc(q.x)}</p>` : ''}</div>` : '';
+  const nav = exam
+    ? `<div class="qnav"><button id="prev" ${S.i?'':'disabled'}>Previous</button><button id="flag" aria-pressed="${it.flag}">${it.flag?'Unflag':'Flag for review'}</button>${last?'<button class="pri" id="submit">Submit test</button>':'<button class="pri" id="next">Next</button>'}</div>
+      <details style="margin-top:22px" id="navd" ${S.navOpen?'open':''}><summary>All questions · ${answered} answered${S.items.some(x=>x.flag)?' · ' + S.items.filter(x=>x.flag).length + ' flagged':''}</summary><div class="navgrid">${S.items.map((x, i) => `<button class="${x.p.length?'a':''} ${x.flag?'f':''} ${i===S.i?'c':''}" data-j="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>${last ? '' : '<p style="margin-top:14px"><button id="submit2">Submit test now</button></p>'}</details>`
+    : `<div class="qnav"><span></span>${!it.done ? (multi ? `<button class="pri" id="check" ${it.p.length===q.a.length?'':'disabled'}>Check answer</button>` : '') : `<button class="pri" id="next">${last ? 'See results' : 'Next question'}</button>`}</div>`;
+  app.innerHTML = `<div class="qtop"><div class="prog"><i style="width:${pct(answered, S.items.length)}%"></i></div><div class="wrap band" style="padding-block:10px">
+    <span><b>Question ${S.i+1}</b> <span class="mut">of ${S.items.length}</span></span>
+    ${DOM.length > 1 ? `<span class="tag">${esc(q.d)}</span>` : ''}
+    <span class="timer" id="tm"></span>
+    <span class="row" style="gap:8px">${!exam && answered ? '<button id="endp">Finish and score</button>' : ''}<button id="quit">Quit</button></span>
+  </div></div>
+  <div class="band"><div class="qwrap">
+    <p class="mut small" style="margin:0">Bank question ${q.n}${multi ? ' · choose ' + q.a.length : ''}</p>
+    <div class="qtext">${esc(q.q)}</div>
+    <ul class="opts">${opts}</ul>
+    ${fb}${nav}
+    <p class="hint">Keys: <kbd>A</kbd>–<kbd>${L[q.o.length-1]}</kbd> to choose, <kbd>Enter</kbd> to continue${exam ? ', <kbd>←</kbd> <kbd>→</kbd> to move' : ''}.</p>
+  </div></div>`;
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.o));
+  const on = (id, f) => { const el = $('#'+id); if(el) el.onclick = f };
+  on('next', () => !exam && last ? finish() : go(S.i+1));
+  on('prev', () => go(S.i-1));
+  on('check', () => { it.done = true; saveSession(); renderQuiz() });
+  on('flag', () => { it.flag = !it.flag; saveSession(); renderQuiz() });
+  on('submit', submitExam); on('submit2', submitExam);
+  on('endp', async () => { if(await ask('Finish now?', `Score the ${answered} question${answered>1?'s':''} you have answered and end this ${S.kind}.`, 'Finish')) finish() });
+  on('quit', async () => { if(await ask('Leave this test?', 'You can resume it from the home screen, or discard it there.', 'Go to home', 'Stay')){ saveSession(); view = 'home'; render() } });
+  document.querySelectorAll('.navgrid button').forEach(b => b.onclick = () => { S.navOpen = true; go(+b.dataset.j) });
+  const nd = $('#navd'); if(nd) nd.ontoggle = () => { S.navOpen = nd.open };
+  const tm = $('#tm');
+  const upd = () => {
+    const e = elapsed();
+    if(S.lim){ const left = S.lim - e; tm.textContent = mmss(left) + ' left'; tm.classList.toggle('low', left < 300); if(left <= 0){ clearInterval(tick); tick = null; timeUp(); return false } }
+    else tm.textContent = mmss(e);
+    if(e % 15 === 0) saveSession();
+    return true;
+  };
+  if(upd()) tick = setInterval(upd, 1000);
+}
+function go(i){ if(i < 0 || i >= S.items.length) return; S.i = i; saveSession(); renderQuiz(); window.scrollTo(0, 0) }
+function choose(orig){
+  const it = S.items[S.i], q = byN[it.n];
+  if(S.mode !== 'exam' && it.done) return;
+  if(q.a.length > 1){
+    if(it.p.includes(orig)) it.p = it.p.filter(x => x !== orig);
+    else if(it.p.length < q.a.length) it.p = [...it.p, orig];
+  } else { it.p = [orig]; if(S.mode !== 'exam') it.done = true }
+  saveSession(); renderQuiz();
+}
+async function submitExam(){
+  const un = S.items.filter(x => !x.p.length).length, fl = S.items.filter(x => x.flag).length;
+  if(await ask('Submit the test?', (un ? `${un} unanswered question${un>1?'s':''} will count as wrong. ` : 'All questions answered. ') + (fl ? `${fl} still flagged.` : ''), 'Submit', 'Keep working')) finish();
+}
+async function timeUp(){ await ask('Time is up', 'Your test is being scored with the answers you gave.', 'See results', ''); finish() }
+async function finish(){
+  if(!S) return;
+  const items = S.mode === 'exam' ? S.items : S.items.filter(x => x.done);
+  if(!items.length){ S = null; saveSession(); view = 'home'; return render() }
+  const res = items.map(x => [x.n, isRight(x) ? 1 : 0, x.p]);
+  const a = {id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), mode: S.mode, kind: S.kind, n: res.length, correct: res.filter(r => r[1]).length, secs: elapsed(), res};
+  S = null; saveSession(); clearInterval(tick);
+  attempts.push(a); saveAttempts();
+  lastId = a.id; resFilter = a.correct === a.n ? 'all' : 'missed'; view = 'result';
+  render(); window.scrollTo(0, 0);
+}
+
+function renderResult(){
+  const a = attempts.find(x => x.id === lastId);
+  if(!a){ view = 'home'; return render() }
+  const p = pct(a.correct, a.n), T = tests(), idx = T.findIndex(x => x.id === a.id), prev = idx > 0 ? T[idx-1] : null;
+  const missed = a.res.filter(r => !r[1] && byN[r[0]]).map(r => r[0]);
+  const dom = DOM.map(d => { const r = a.res.filter(x => byN[x[0]] && byN[x[0]].d === d.name); return {d: d.name, t: r.length, c: r.filter(x => x[1]).length} }).filter(x => x.t);
+  const weakest = dom.slice().sort((x, y) => x.c/x.t - y.c/y.t)[0];
+  const rows = a.res.filter(r => byN[r[0]] && (resFilter === 'all' || !r[1]));
+  const txt = (q, arr) => arr.length ? arr.map(i => q.o[i]).join('; ') : 'No answer';
+  app.innerHTML = `<div class="band"><div class="wrap grid">
+    <div>
+      <p class="mut" style="margin-bottom:6px">${a.kind === 'test' ? 'Test ' + (idx+1) : 'Drill'} · ${a.mode === 'exam' ? 'Exam mode' : 'Guided mode'} · ${mmss(a.secs)}</p>
+      <div class="big">${p}%</div>
+      <h1 style="margin-top:10px;font-size:clamp(24px,3vw,34px)">${a.correct} of ${a.n} right${p >= prefs.target ? ', at or above your ' + prefs.target + '% target' : ', ' + (prefs.target - p) + ' points below your ' + prefs.target + '% target'}</h1>
+      <p>${prev ? `${p - pct(prev.correct, prev.n) >= 0 ? 'Up ' : 'Down '}${Math.abs(p - pct(prev.correct, prev.n))} points on your previous test (${pct(prev.correct, prev.n)}%). ` : ''}${weakest && weakest.c < weakest.t && dom.length > 1 ? `Weakest domain this time: <b>${esc(weakest.d)}</b> (${weakest.c} of ${weakest.t}).` : ''}</p>
+      <div class="row" style="margin-top:18px">${missed.length ? `<button class="pri" id="redo">Drill the ${missed.length} you missed</button>` : ''}<button ${missed.length ? '' : 'class="pri"'} id="new">New test</button><button id="home">Home</button></div>
+    </div>
+    <div class="plane"><h2>By domain</h2><div class="bars">${dom.map(x => `<div class="bar"><span>${esc(x.d)}</span><div class="track"><div class="fill" style="width:${pct(x.c, x.t)}%"></div><div class="tgt" style="left:${prefs.target}%"></div></div><span class="num">${x.c}/${x.t}</span></div>`).join('')}</div>
+    <p class="small mut" style="margin:14px 0 0">The red line marks your target.</p></div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Review</h2>
+    <div class="tabs" role="group" aria-label="Show"><button data-f="missed" aria-pressed="${resFilter==='missed'}">Missed (${missed.length})</button><button data-f="all" aria-pressed="${resFilter==='all'}">All (${a.n})</button></div></div>
+    <ol class="rev" id="rev">${rows.length ? rows.map(r => { const q = byN[r[0]]; return `<li><div class="meta">${esc(q.d)} · bank question ${q.n}</div><div class="q">${esc(q.q)}</div><div class="ans">${r[1] ? `<span class="good"><b>Your answer, correct:</b> ${esc(txt(q, r[2]))}</span>` : `<span class="bad"><b>Your answer:</b> ${esc(txt(q, r[2]))}</span><span class="good"><b>Correct:</b> ${esc(txt(q, q.a))}</span>`}</div>${q.x ? `<div class="mut">${esc(q.x)}</div>` : ''}</li>` }).join('') : '<li class="mut">Nothing missed.</li>'}</ol>
+  </div></div>`;
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { resFilter = b.dataset.f; renderResult() });
+  if($('#redo')) $('#redo').onclick = () => begin(shuffle(missed.slice()), 'practice', 'drill', 0);
+  $('#new').onclick = $('#home').onclick = () => { view = 'home'; render(); window.scrollTo(0, 0) };
+}
+
+function renderBank(){
+  const st = stats(), qq = bankQ.trim().toLowerCase();
+  const list = B.questions.filter(b => (!bankD || b.d === bankD) && (!qq || (b.q + ' ' + b.o.join(' ') + ' ' + b.x).toLowerCase().includes(qq)));
+  app.innerHTML = `<div class="band"><div class="wrap">
+    <p><button class="link" id="back">Back to home</button></p>
+    <h1>All ${B.questions.length} questions</h1>
+    <p class="mut">Answers and explanations, with your record on each question.</p>
+    <div class="row" style="margin:18px 0 6px">
+      <div style="flex:1 1 260px"><input type="search" id="bq" placeholder="Search questions, answers and explanations" value="${esc(bankQ)}" aria-label="Search"></div>
+      ${DOM.length > 1 ? `<div class="tabs" role="group" aria-label="Domain">${['', ...DOM.map(d => d.name)].map(d => `<button data-d="${esc(d)}" aria-pressed="${bankD===d}">${d ? esc(d) : 'All'}</button>`).join('')}</div>` : ''}
+    </div>
+    <p class="small mut">${list.length} question${list.length===1?'':'s'}</p>
+    <ol class="rev">${list.map(q => { const s = st[q.id]; return `<li><div class="meta">${esc(q.d)} · bank question ${q.n}${s ? ` · <span class="${s.last ? 'good' : 'bad'}">${s.last ? 'right' : 'wrong'} last time</span>, ${s.seen - s.wrong} of ${s.seen} right overall` : ' · not seen yet'}</div><div class="q">${esc(q.q)}</div><ul style="margin:0 0 8px;padding-left:1.2em">${q.o.map((o, i) => `<li class="${q.a.includes(i) ? 'good' : ''}">${q.a.includes(i) ? '<b>' + L[i] + '. ' + esc(o) + '</b>' : L[i] + '. ' + esc(o)}</li>`).join('')}</ul>${q.x ? `<div class="mut">${esc(q.x)}</div>` : ''}</li>` }).join('')}</ol>
+  </div></div>`;
+  $('#back').onclick = () => { view = 'home'; render(); window.scrollTo(0, 0) };
+  const bq = $('#bq');
+  bq.oninput = () => { bankQ = bq.value; const pos = bq.selectionStart; renderBank(); const n = $('#bq'); n.focus(); n.setSelectionRange(pos, pos) };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { bankD = b.dataset.d; renderBank() });
+}
+
+addEventListener('keydown', e => {
+  if(view !== 'quiz' || !S || !$('#dlg').hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const it = S.items[S.i], k = e.key.toUpperCase();
+  let pos = k.length === 1 ? L.indexOf(k) : -1; if(pos < 0 && /^[1-8]$/.test(k)) pos = +k - 1;
+  if(pos >= 0 && pos < it.o.length){ e.preventDefault(); return choose(it.o[pos]) }
+  if(e.key === 'Enter' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); const b = $('#check:not([disabled])') || $('#next') || $('#submit'); if(b) b.click() }
+  if(S.mode === 'exam' && e.key === 'ArrowRight') go(S.i+1);
+  if(S.mode === 'exam' && e.key === 'ArrowLeft') go(S.i-1);
+});
+
+/* ================= boot ================= */
+(async () => {
+  prefs = Object.assign(prefs, (await KV.get('xp.prefs')) || {});
+  builtIn = ($('#bank-source').textContent || '').trim();
+  if(builtIn) activeKey += '.' + bankId(parseBank(builtIn).title); // a bank pasted in one page must not replace another page's own bank
+  const active = await KV.get(activeKey);
+  const text = active || builtIn;
+  if(text && (await useBank(text, false)).questions.length){ view = 'home' } else { B = null; view = 'load' }
+  render();
+})();
+}
+</script>
+</body>
+</html>

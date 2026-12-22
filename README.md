@@ -5,6 +5,7 @@ A [Claude skill](https://support.claude.com/en/articles/12512180-use-skills-in-c
 - **A written study guide** (7,000–11,000 words) researched from the official exam blueprint and the authoritative reference material for the subject.
 - **A narrated audiobook** (roughly 55–75 minutes) that mirrors the guide section for section, so Part 3 in your ears is §3 on the page.
 - **A practice round** of original questions with explained answers, in the guide and in the audio.
+- **An interactive practice test**, built automatically from the kit's question bank: choose how many questions with a slider, and every test is a new random draw balanced by blueprint weight.
 - **The narration script**, so you can regenerate the audio in another voice.
 
 The more context you give it, the better the kit. If something important is missing, the skill asks before it builds.
@@ -28,7 +29,8 @@ Reading a study guide takes desk time. Listening works on a commute, a run or wh
 5. Rewrite it for the ear as a narration script: no tables, numbers as words, acronyms spelled the way a text-to-speech voice needs them.
 6. Check that the guide and the script have the same parts in the same order.
 7. Render the audio with [`edge-tts`](https://github.com/rany2/edge-tts) (free, no account) and join it with ffmpeg.
-8. Run a final check and tell you which exam facts were verified on an official page and which were not.
+8. Build the interactive practice test from the question bank and publish it as an artifact.
+9. Run a final check and tell you which exam facts were verified on an official page and which were not.
 
 ## What it deliberately does not do
 
@@ -98,10 +100,10 @@ Type a mode and options after the slash command, or just say the same thing in p
 
 | Mode | What you get |
 |---|---|
-| `full` (default) | Guide, script and audiobook |
-| `guide` | Written guide only |
+| `full` (default) | Guide, script, audiobook and practice test |
+| `guide` | Written guide and practice test, no audio |
 | `audio` | An existing script rendered again, for another voice or after edits |
-| `quiz` | Only the practice round of original questions, as text and audio |
+| `quiz` | Only the practice round of original questions, as text and audio, plus the practice test |
 | `review` | A personal review built from your own practice tests and results |
 | `refresh` | An existing kit checked against the current blueprint and updated |
 | `anonymise` | A personal kit cleaned so it can be shared |
@@ -115,13 +117,26 @@ Type a mode and options after the slash command, or just say the same thing in p
 
 A full kit takes a while. The research and writing come first, and a 60–75 minute audiobook then needs 20–40 minutes to render.
 
-You get three files, named by the official exam code:
+You get these, named by the official exam code:
 
 | File | What it is |
 |---|---|
 | `<CODE>-Study-Guide.md` | Written guide, sections §1 … §N |
 | `<CODE>-Study-Guide-Audiobook-<Voice>.mp3` | Narration. Part N = §N |
 | `<CODE>-Study-Guide-Audiobook-Script.txt` | The narration text |
+| `<CODE>-Practice-Test.html` | Interactive practice test, published as an artifact in Claude. Needs a question bank |
+
+### The practice test
+
+The test is built from a question bank for the exam, normally around 120 questions, which is supplied to the kit rather than written by it. The layout is described in [`question-bank-format.md`](cert-study-kit/references/question-bank-format.md). Without a bank you still get the rest of the kit.
+
+Set the number of questions with the slider, then pick guided mode (answer and reason after each question) or exam mode (optional timer, flagging, score at the end). Each test is a new random draw, split across the domains by blueprint weight. Missed questions collect for a drill. Your history stays in the browser you use; *Export history* moves it to another.
+
+To rebuild the page yourself after the bank changes (needs Node.js):
+
+```bash
+node cert-study-kit/scripts/build_test.mjs AZ-104-Question-Bank.txt AZ-104-Practice-Test.html
+```
 
 ## Requirements for the audio step
 
@@ -189,8 +204,13 @@ Exam logistics (question count, duration, domain weights, price, version) change
 ```
 cert-study-kit/                   the skill (this inner folder is what you install)
 ├── SKILL.md                      instructions Claude follows
-├── references/servicenow.md      exam body profile, the worked example
-└── scripts/make_audio.py         script-to-MP3 renderer
+├── assets/practice-test.html     template for the interactive practice test
+├── references/
+│   ├── question-bank-format.md   layout the practice test reads
+│   └── servicenow.md             exam body profile, the worked example
+└── scripts/
+    ├── build_test.mjs            question bank to practice test
+    └── make_audio.py             script-to-MP3 renderer
 ```
 
 ## Adding your own exam body
