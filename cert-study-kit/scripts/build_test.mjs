@@ -1,4 +1,5 @@
-// Usage: node build_test.mjs <bank.txt> [out.html]
+// Usage: node build_test.mjs <bank.txt> [out.html | --json]
+// --json prints the parsed bank instead, for build_video.py.
 // Checks a question bank with the test page's own parser, then (with an output name) builds the page.
 // Exits 1 without writing if any question would be lost. Quality notes do not block the build.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -6,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const [file, out] = process.argv.slice(2);
-if (!file) { console.error("Usage: node build_test.mjs <bank.txt> [out.html]"); process.exit(2); }
+if (!file) { console.error("Usage: node build_test.mjs <bank.txt> [out.html | --json]"); process.exit(2); }
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, "..", "assets", "practice-test.html"), "utf8");
 const src = html.match(/function parseBank[\s\S]*?\n}\n/);
@@ -15,6 +16,7 @@ const parseBank = new Function(src[0] + ";return parseBank")();
 const text = readFileSync(file, "utf8").replace(/^\uFEFF/, "").trim();
 const r = parseBank(text), qs = r.questions;
 
+if (out === "--json") { console.log(JSON.stringify(r)); process.exit(qs.length && !r.warnings.length ? 0 : 1); }
 console.log(`Title: ${r.title}\nQuestions read: ${qs.length}`);
 for (const d of r.domains) console.log(`  ${d.name}: ${d.count}${d.weight != null ? ` (weight ${d.weight}%)` : ""}`);
 const multi = qs.filter(q => q.a.length > 1).map(q => q.n);
