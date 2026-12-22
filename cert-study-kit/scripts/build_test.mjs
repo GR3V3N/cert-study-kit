@@ -1,4 +1,5 @@
 // Usage: node build_test.mjs <bank.txt> [out.html | --json] [--ui <language>]
+// --color "#RRGGBB" gives the progress bars the exam's brand colour (yellow without it).
 //        node build_test.mjs --ui-keys        prints every text of the page, ready to translate
 // --ui puts the page itself in another language: a code from assets/ui (da, de, es) or a file made from --ui-keys.
 // --json prints the parsed bank instead, for build_video.py.
@@ -9,8 +10,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2), at = args.indexOf("--ui"), uiName = at < 0 ? null : args.splice(at, 2)[1] || "";
+const ct = args.indexOf("--color"), color = ct < 0 ? null : args.splice(ct, 2)[1] || "";
+if (color !== null && !/^#[0-9a-f]{6}$/i.test(color)) { console.error("--color needs a colour such as \"#5B2A86\""); process.exit(2); }
 const [file, out] = args;
-if (!file) { console.error("Usage: node build_test.mjs <bank.txt> [out.html | --json] [--ui <language>]"); process.exit(2); }
+if (!file) { console.error("Usage: node build_test.mjs <bank.txt> [out.html | --json] [--ui <language>] [--color \"#RRGGBB\"]"); process.exit(2); }
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, "..", "assets", "practice-test.html"), "utf8");
 
@@ -72,6 +75,8 @@ if (out) {
     .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(r.title)}</title>`)
     .replace(/(<script type="text\/plain" id="bank-source">)[\s\S]*?(<\/script>)/, (_, a, b) => a + text.replace(/<(?=[/!s])/gi, "<\\") + b)
     .replace(/(<script type="application\/json" id="ui-source">)[\s\S]*?(<\/script>)/, (_, a, b) => a + (ui ? JSON.stringify(ui) : "") + b);
-  writeFileSync(out, page);
+  const lum = [1, 3, 5].map(i => parseInt((color || "#ffe600").slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const coloured = color ? page.replace("--yel:#ffe600;--onyel:#111;", `--yel:${color};--onyel:${lum > 0.2 ? "#111" : "#fff"};`) : page;
+  writeFileSync(out, coloured);
   console.log(`BUILT ${out}${ui ? ` (page in ${ui.lang})` : ""}`);
 }

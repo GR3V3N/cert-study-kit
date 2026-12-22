@@ -2,11 +2,12 @@
 measured spacing, one voice clip per slide state, exact sync. Used by build_video.py.
 
 Needs: Python 3, cairocffi (and the cairo library), edge-tts, ffmpeg and ffprobe on PATH.
-The look comes from a theme file (assets/themes/*.json), the wording from exam.json.
+The look comes from the exam's brand colour (palette.py), the wording from exam.json.
 """
 import asyncio, hashlib, json, math, os, re, subprocess
 from concurrent.futures import ThreadPoolExecutor
 import cairocffi as cairo
+from palette import HEX, palette
 from voices import full_name
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,12 +15,17 @@ EXAM = json.load(open(os.environ["KIT_EXAM"], encoding="utf-8")); WORK = os.path
 
 
 def _theme():
-    """The named or given theme on top of the default one."""
-    t = json.load(open(os.path.join(HERE, "..", "assets", "themes", "default.json"), encoding="utf-8")); name = EXAM.get("theme", "default")
-    for p in (os.path.join(WORK, name), os.path.join(WORK, name + ".json"), os.path.join(HERE, "..", "assets", "themes", name + ".json")):
-        if os.path.isfile(p):
-            t.update(json.load(open(p, encoding="utf-8"))); return t
-    raise SystemExit(f"Theme not found: {name}")
+    """The neutral look, with the palette of this exam's brand colour on top. `theme` in exam.json is
+    {"brand": "#RRGGBB", "second": "#RRGGBB" (optional), any single key to override}, only "#RRGGBB", or the name of such a file in the work folder."""
+    t = json.load(open(os.path.join(HERE, "..", "assets", "themes", "default.json"), encoding="utf-8")); own = EXAM.get("theme") or {}
+    if isinstance(own, str) and own in ("default", "neutral"): own = {}
+    if isinstance(own, str) and HEX.match(own): own = {"brand": own}
+    if isinstance(own, str):
+        f = next((p for p in (os.path.join(WORK, own), os.path.join(WORK, own + ".json")) if os.path.isfile(p)), None)
+        if not f: raise SystemExit(f"No theme '{own}'. No company's colours are built in: give this exam its own, such as \"theme\": {{\"brand\": \"#5B2A86\"}} (references/video.md, Theme)")
+        own = json.load(open(f, encoding="utf-8"))
+    if own.get("brand"): t.update(palette(own["brand"], own.get("second")))
+    t.update(own); return t
 
 
 THEME = _theme()

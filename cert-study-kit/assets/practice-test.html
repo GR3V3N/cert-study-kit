@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#f0f0ec);--plane:light-dark(#d8d8d4,#2b2b29);--soft:light-dark(#efefec,#232321);--line:light-dark(#c4c4bf,#41413d);--mut:light-dark(#585852,#a8a8a0);--yel:#ffe600;--ok:light-dark(#17703c,#72d79d);--okbg:light-dark(#e3f3e8,#1d3326);--bad:light-dark(#b3261e,#ff8f86);--badbg:light-dark(#fbe7e5,#3a2120)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#f0f0ec);--plane:light-dark(#d8d8d4,#2b2b29);--soft:light-dark(#efefec,#232321);--line:light-dark(#c4c4bf,#41413d);--mut:light-dark(#585852,#a8a8a0);--yel:#ffe600;--onyel:#111;--ok:light-dark(#17703c,#72d79d);--okbg:light-dark(#e3f3e8,#1d3326);--bad:light-dark(#b3261e,#ff8f86);--badbg:light-dark(#fbe7e5,#3a2120)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -354,7 +354,7 @@ function renderHome(){
   const still = B.questions.filter(b => st[b.id] && st[b.id].last === false).map(b => b.id);
   const last = T[T.length-1], best = T.reduce((m, a) => Math.max(m, pct(a.correct, a.n)), 0);
   const presets = [...new Set([20, 50, 70, 72, 75, tot].filter(n => n <= tot))];
-  const resume = S ? `<div class="plane" style="background:var(--yel);color:#111;margin-bottom:20px"><h3>${t('Test in progress')}</h3><p>${S.kind==='drill'?t('Drill'):t('Test')} · ${S.mode==='exam'?t('Exam mode'):t('Guided mode')} · ${t('{a} of {b} answered', {a: S.items.filter(i=>i.p.length).length, b: S.items.length})}</p><div class="row"><button id="resume" style="background:#111;color:#fff;border-color:#111">${t('Resume')}</button><button id="discard" style="border-color:#111;color:#111">${t('Discard')}</button></div></div>` : '';
+  const resume = S ? `<div class="plane" style="background:var(--yel);color:var(--onyel);margin-bottom:20px"><h3>${t('Test in progress')}</h3><p>${S.kind==='drill'?t('Drill'):t('Test')} · ${S.mode==='exam'?t('Exam mode'):t('Guided mode')} · ${t('{a} of {b} answered', {a: S.items.filter(i=>i.p.length).length, b: S.items.length})}</p><div class="row"><button id="resume" style="background:#111;color:#fff;border-color:#111">${t('Resume')}</button><button id="discard" style="border-color:var(--onyel);color:var(--onyel)">${t('Discard')}</button></div></div>` : '';
   const warn = B.warnings.length ? `<details class="warn"><summary>${tn(B.warnings.length, '{n} note from reading the bank', '{n} notes from reading the bank')}</summary><ul>${B.warnings.map(w => '<li>' + esc(w) + '</li>').join('')}</ul></details>` : '';
   const domRows = DOM.map(d => {
     const qs = B.questions.filter(b => b.d === d.name), ok = qs.filter(b => st[b.id] && st[b.id].last).length;

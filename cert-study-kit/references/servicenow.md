@@ -40,4 +40,4 @@ The official course on ServiceNow University, the exam specification page, produ
 
 ## Question video
 
-Use `"theme": "servicenow"`. Show record forms, list views with a breadcrumb filter, the navigator, flows in Workflow Studio, tables on a schema map and script fields, with record numbers and scoped names (`LOAN0001021`, `x_acme_loan_asset`). `video-example/` is made this way.
+Look up the brand colours as for any exam (*Theme* in `video.md`), and set `"list_button": "New"`. Show record forms, list views with a breadcrumb filter, the navigator, flows in Workflow Studio, tables on a schema map and script fields, with record numbers and scoped names (`LOAN0001021`, `x_acme_loan_asset`). `video-example/` is made this way.

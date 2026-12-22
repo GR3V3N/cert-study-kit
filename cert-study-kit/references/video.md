@@ -18,7 +18,7 @@ Do not run two commands on the same work folder at once: `check` redraws the fra
 
 ## exam.json
 ```json
-{"code": "AZ-104", "name": "Microsoft Azure Administrator", "theme": "default", "voice": "jenny", "bank": "AZ-104-Question-Bank.txt",
+{"code": "AZ-104", "name": "Microsoft Azure Administrator", "theme": {"brand": "#RRGGBB"}, "voice": "jenny", "bank": "AZ-104-Question-Bank.txt",
  "domains": [{"name": "exactly as in the bank", "weight": 20, "questions": 8, "file": "d1"}],
  "say": {"VNet": "V net"}}
 ```
@@ -84,9 +84,15 @@ g.box(id, x, y, w, h, label, sub="", at=1, style="white" | "box" | "dark" | "acc
 Keep at least 0.9 between parts, and 2.2 (vertical) or 3.5 (horizontal) where an arrow carries a label. Green is right, red is wrong, yellow is the point being made. The check measures padding, gaps, overlaps, arrows through boxes and text under 20 px on every slide; it cannot judge whether a drawing is clear, so look.
 
 ## Theme
-The slides should feel like the product the exam is about, so the learner recognises it. `servicenow` and `claude` are included; `default` is neutral. For another product, write `<work>/<name>.json` with only the colours to change (keys in `assets/themes/default.json`): a header, an accent and a stripe in the product's spirit are usually enough. `nav_title` and `list_button` set the words on the menu and on lists. For an exam without a product (project management, security practice), stay with `default` and draw the documents of the trade: a register, a plan, a log.
+The slides should feel like the product the exam is about, so the learner recognises it. Choose the colour for each exam; none is built in, and none should be added to the skill.
 
-Never use logos, copied icons, mascots or screenshots, and keep the line that says the material is independent. The screens are simplified drawings that teach, not imitations of the product.
+1. **Find it.** Look up the main colour of the exam body or, better, of the product the exam is about: its brand page or press kit first, then its website. Do not rely on memory for the exact shade. If you cannot look it up, use your best knowledge and say so. If the user gave a colour, use that.
+2. **Set it** in `exam.json`: `"theme": {"brand": "#RRGGBB"}`. A second, dark brand colour for the header is optional: `"second": "#RRGGBB"`. All other shades are worked out from it, with readable contrast; `python3 scripts/palette.py "#RRGGBB"` shows them. Any single key of `assets/themes/default.json` can be overridden next to `brand`, such as `nav_title` and `list_button`, the words on the menu and on lists.
+3. **Right, wrong and highlight** always stay green, red and yellow. If the brand itself is such a red or green, frames and buttons turn dark by themselves.
+4. **No brand that fits** (a general subject, or an exam body without a clear colour): `"theme": "neutral"`. For an exam without a product, such as project management, draw the documents of the trade: a register, a plan, a log.
+5. **Tell the user** which colour you used and where it comes from, in one line.
+
+A brand colour is a hint, not a costume: company names stay in normal text, smaller than the kit's own title. Never use logos, copied icons, mascots or screenshots, and keep the line that says the material is independent. The screens are simplified drawings that teach, not imitations of the product.
 
 ## When the bank was supplied
 Use its questions word for word. If one is too long for a slide, shorten it with `scen` and `opts` without changing its meaning, or pick another. If the key disagrees with the reference material, leave the question out and tell the user. The video, like the quiz, is then for the learner alone unless they say they may share those questions.
