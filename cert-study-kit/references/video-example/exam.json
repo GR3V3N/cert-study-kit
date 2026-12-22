@@ -1,0 +1,25 @@
+{
+  "code": "EXAMPLE",
+  "name": "worked example (ServiceNow CAD, two of six domains)",
+  "header": "ServiceNow CAD  ·  Question walkthrough",
+  "theme": "servicenow",
+  "voice": "jenny",
+  "bank": "EXAMPLE-Question-Bank.txt",
+  "domains": [
+    {
+      "name": "Application Automation",
+      "weight": 20,
+      "questions": 2,
+      "file": "d1"
+    },
+    {
+      "name": "Working with External Data",
+      "weight": 10,
+      "questions": 2,
+      "file": "d2"
+    }
+  ],
+  "say": {
+    "GlideRecord": "Glide Record"
+  }
+}

@@ -1,12 +1,25 @@
 # Certification Study Kit — a Claude skill
 
-A [Claude skill](https://support.claude.com/en/articles/12512180-use-skills-in-claude) that turns "I'm studying for AZ-104" into a complete study kit:
+A [Claude skill](https://support.claude.com/en/articles/12512180-use-skills-in-claude) that turns "I'm studying for AZ-104" into study material for that exam. One slash command, and you pick what you need:
+
+```
+/cert-study-kit AZ-104            guide, audiobook and quiz
+/cert-study-kit quiz AZ-104       only the interactive quiz
+/cert-study-kit video AZ-104      narrated question video with drawings
+/cert-study-kit guide AZ-104      only the written guide, plus the quiz
+```
 
 - **A written study guide** (7,000–11,000 words) researched from the official exam blueprint and the authoritative reference material for the subject.
 - **A narrated audiobook** (roughly 55–75 minutes) that mirrors the guide section for section, so Part 3 in your ears is §3 on the page.
-- **A practice round** of original questions with explained answers, in the guide and in the audio.
-- **An interactive practice test**, built automatically from the kit's question bank: choose how many questions with a slider, and every test is a new random draw balanced by blueprint weight.
-- **The narration script**, so you can regenerate the audio in another voice.
+- **An interactive quiz**: choose how many questions with a slider, and every test is a new random draw balanced by blueprint weight.
+- **A question video** (about 80 minutes for 40 questions): you see and hear the question, get a pause to guess, then the answer, the trap, and the idea behind it as a drawing that builds up with the voice. The slides follow the look and vocabulary of the product the exam is about, and point to a document with the sources.
+- **The question bank and the narration script**, so you can rebuild any of it, for example in another voice.
+
+Everything comes from one set of checked questions and one body of research, so the parts agree with each other.
+
+| Question video | Quiz |
+|---|---|
+| ![A slide from a question video](docs/video.png) | ![A question in the quiz](docs/quiz.png) |
 
 The more context you give it, the better the kit. If something important is missing, the skill asks before it builds.
 
@@ -25,24 +38,26 @@ Reading a study guide takes desk time. Listening works on a commute, a run or wh
 1. Check the context it has, and ask you for what is missing: the exact exam and version, your experience, your weak areas, how long you have.
 2. Build an exam profile from the exam body's own pages: domains and weights, question types, duration, booking and retake rules, and where the reference material lives.
 3. Research the subject behind the highest-weighted domains from that reference material.
-4. Write the guide, weighted like the blueprint, with a "commonly confused pairs" section, a rapid-fire recall section and a practice round of 20–30 original questions.
-5. Rewrite it for the ear as a narration script: no tables, numbers as words, acronyms spelled the way a text-to-speech voice needs them.
-6. Check that the guide and the script have the same parts in the same order.
-7. Render the audio with [`edge-tts`](https://github.com/rany2/edge-tts) (free, no account) and join it with ffmpeg.
-8. Build the interactive practice test from the question bank and publish it as an artifact.
-9. Run a final check and tell you which exam facts were verified on an official page and which were not.
+4. Take your question bank if you have one, or write an original one and check it against the reference material.
+5. Write the guide, weighted like the blueprint, with a "commonly confused pairs" section, a rapid-fire recall section and a practice round of 20–30 original questions.
+6. Rewrite it for the ear as a narration script: no tables, numbers as words, acronyms spelled the way a text-to-speech voice needs them.
+7. Check that the guide and the script have the same parts in the same order.
+8. Render the audio with [`edge-tts`](https://github.com/rany2/edge-tts) (free, no account) and join it with ffmpeg.
+9. Build the interactive quiz from the same questions and publish it as an artifact.
+10. Run a final check and tell you which exam facts were verified on an official page and which were not.
 
 ## What it deliberately does not do
 
 - **No exam dumps.** Claude will not use material presented as real, recalled or leaked exam questions, even if you supply it. That material breaks the exam body's candidate agreement and can cost you your certifications.
-- **No copied practice tests.** Questions, option lists and answer keys from practice tests are never reproduced.
+- **No copied practice tests.** What Claude writes is original. If you hand in a question bank of your own, the quiz and the video made from it stay with you unless you say they may be shared.
 - **No personal details.** Kits are written in a neutral voice so you can pass them on to a colleague.
 - **No guarantee.** This is a study aid, not a replacement for the official course, hands-on practice, or the exam's own page.
 
-## Practice questions
+## The questions
 
-- **Original questions, in every kit.** Claude writes new questions from the reference material, in the styles the exam uses. In the audiobook each one is read out, followed by a pause, the answer and the reason.
-- **Your own practice tests, optional.** If you have the exam body's practice exam or practice tests from a publisher who writes their own questions, hand them to Claude along with your results. Claude uses them to weight the kit towards what is tested and towards your weak areas, and writes you a personal `<CODE>-Practice-Review.md` that explains the concept behind each question you missed, checked against the reference material. The review is for you alone and stays out of anything you share.
+- **You have a question bank or practice questions?** Hand them in. The quiz and the video use them word for word. They must be questions you have the right to use. The layout is described in [`question-bank-format.md`](cert-study-kit/references/question-bank-format.md); Claude can convert other layouts.
+- **You have none?** Claude writes an original bank: new scenarios, checked against the reference material, split by blueprint weight, with correct answers that are not given away by their length or letter.
+- **You have practice test results?** Claude uses them to weight the kit towards your weak areas, and with `review` writes you a personal `<CODE>-Practice-Review.md` that explains the concept behind each question you missed. The review is for you alone and stays out of anything you share.
 
 ## Install
 
@@ -71,7 +86,7 @@ Worth telling it up front:
 - **Your experience**: new to the subject, working with it daily, or re-certifying.
 - **Your weak and strong areas**, or your practice test results.
 - **When the exam is** and how you will use the kit, for example listening on a commute.
-- **What you already have**: course notes, the official study guide, your own notes.
+- **What you already have**: a question bank, course notes, the official study guide, your own notes.
 
 A request with good context:
 
@@ -87,6 +102,10 @@ Ask in plain language:
 
 > I'm taking the ServiceNow CSA next month. Make the study guide and the audiobook.
 
+> Quiz me on Security+. Here is my question bank.
+
+> Make an explanation video with 20 questions for the AWS Cloud Practitioner exam.
+
 ### Modes and options
 
 Type a mode and options after the slash command, or just say the same thing in plain language.
@@ -95,27 +114,31 @@ Type a mode and options after the slash command, or just say the same thing in p
 /cert-study-kit AZ-104 voice=both
 /cert-study-kit guide CSA length=short
 /cert-study-kit quiz SY0-701 focus="Security Operations"
-/cert-study-kit audio voice=ava        (with your script attached)
+/cert-study-kit video SAA-C03 questions=20 voice=andrew
+/cert-study-kit audio voice=emma       (with your script attached)
 ```
 
 | Mode | What you get |
 |---|---|
-| `full` (default) | Guide, script, audiobook and practice test |
-| `guide` | Written guide and practice test, no audio |
+| `full` (default) | Guide, script, audiobook and quiz. Offers the video at the end |
+| `guide` | Written guide and quiz, no audio |
+| `quiz` | Only the interactive quiz |
+| `video` | Only the narrated question video, with a document of answers, sources and times |
 | `audio` | An existing script rendered again, for another voice or after edits |
-| `quiz` | Only the practice round of original questions, as text and audio, plus the practice test |
 | `review` | A personal review built from your own practice tests and results |
 | `refresh` | An existing kit checked against the current blueprint and updated |
 | `anonymise` | A personal kit cleaned so it can be shared |
 
 | Option | Values |
 |---|---|
-| `voice=` | `andrew` (default), `ava`, `both`, another first name from the voice table, or a full edge-tts voice name |
-| `length=` | `standard` (about an hour, default) or `short` (about 30 minutes) |
+| `voice=` | Any first name from the voice table, a full edge-tts voice name, or `both` (Andrew and Jenny). Default: Andrew for the audiobook, Jenny for the video |
+| `questions=` | How many questions. Default 60 for a bank Claude writes, 40 for a video |
+| `theme=` | Look of the video: `servicenow`, `claude`, `default`, or another product. Default: the one that fits the exam |
+| `length=` | `standard` (about an hour, default) or `short` (about 30 minutes, 15 questions in a video) |
 | `focus=` | A blueprint domain or topic to give extra depth |
 | `lang=` | Language of the kit; defaults to the language you ask in |
 
-A full kit takes a while. The research and writing come first, and a 60–75 minute audiobook then needs 20–40 minutes to render.
+A full kit takes a while. The research and writing come first, and a 60–75 minute audiobook then needs 20–40 minutes to render. A 40-question video usually needs 30 to 60 minutes on its own and uses much more of your Claude plan than the other modes, so it is only made when you ask for it.
 
 You get these, named by the official exam code:
 
@@ -124,11 +147,12 @@ You get these, named by the official exam code:
 | `<CODE>-Study-Guide.md` | Written guide, sections §1 … §N |
 | `<CODE>-Study-Guide-Audiobook-<Voice>.mp3` | Narration. Part N = §N |
 | `<CODE>-Study-Guide-Audiobook-Script.txt` | The narration text |
-| `<CODE>-Practice-Test.html` | Interactive practice test, published as an artifact in Claude. Needs a question bank |
+| `<CODE>-Question-Bank.txt` | The questions with answers and reasons |
+| `<CODE>-Practice-Test.html` | Interactive quiz, published as an artifact in Claude |
+| `<CODE>-Question-Video-<Voice>.mp4` | Question video (`video` mode) |
+| `<CODE>-Question-Video-Sources.md` | Answers, links and video times. The slides name the section to open |
 
-### The practice test
-
-The test is built from a question bank for the exam, normally around 120 questions, which is supplied to the kit rather than written by it. The layout is described in [`question-bank-format.md`](cert-study-kit/references/question-bank-format.md). Without a bank you still get the rest of the kit.
+### The quiz
 
 Set the number of questions with the slider, then pick guided mode (answer and reason after each question) or exam mode (optional timer, flagging, score at the end). Each test is a new random draw, split across the domains by blueprint weight. Missed questions collect for a drill. Your history stays in the browser you use; *Export history* moves it to another.
 
@@ -138,18 +162,32 @@ To rebuild the page yourself after the bank changes (needs Node.js):
 node cert-study-kit/scripts/build_test.mjs AZ-104-Question-Bank.txt AZ-104-Practice-Test.html
 ```
 
-## Requirements for the audio step
+### The video
+
+To see how it works, render the small example that ships with the skill:
+
+```bash
+cp -r cert-study-kit/references/video-example my-video
+python3 cert-study-kit/scripts/build_video.py my-video/exam.json check     # draws the slides and measures them
+python3 cert-study-kit/scripts/build_video.py my-video/exam.json encode    # about 9 minutes of video
+python3 cert-study-kit/scripts/build_video.py my-video/exam.json sources
+```
+
+Another voice without changing anything else: put `KIT_VOICE=andrew` in front. Another look: add a colour file, see [`video.md`](cert-study-kit/references/video.md).
+
+## Requirements for audio and video
 
 - Python 3 with `edge-tts` (`pip install edge-tts`)
 - `ffmpeg` and `ffprobe` on the PATH
+- For the video also Node.js and `cairocffi` (`pip install cairocffi`, which needs the cairo library), and preferably the Inter font
 - Network access to Microsoft's online speech service, which `edge-tts` calls
 
 If Claude runs somewhere that cannot reach that service, you still get the guide and the script. Render the audio on your own machine afterwards:
 
 ```bash
 pip install edge-tts
-TTS_VOICE=en-US-AvaMultilingualNeural \
-  python3 cert-study-kit/scripts/make_audio.py AZ-104-Study-Guide-Audiobook-Script.txt AZ-104-Study-Guide-Audiobook-Ava.mp3
+TTS_VOICE=jenny \
+  python3 cert-study-kit/scripts/make_audio.py AZ-104-Study-Guide-Audiobook-Script.txt AZ-104-Study-Guide-Audiobook-Jenny.mp3
 ```
 
 The script is resumable. The free voice service throttles after heavy use, so if it prints `REMAINING`, run the same command again until it prints `DONE`.
@@ -160,7 +198,8 @@ A selection that works well for long narration:
 
 | Voice | Accent | `TTS_VOICE` |
 |---|---|---|
-| Andrew (male, default) | US | `en-US-AndrewMultilingualNeural` |
+| Andrew (male, default for audiobooks) | US | `en-US-AndrewMultilingualNeural` |
+| Jenny (female, default for videos) | US | `en-US-JennyNeural` |
 | Ava (female) | US | `en-US-AvaMultilingualNeural` |
 | Brian (male) | US | `en-US-BrianMultilingualNeural` |
 | Emma (female) | US | `en-US-EmmaMultilingualNeural` |
@@ -170,7 +209,7 @@ A selection that works well for long narration:
 | Natasha (female) | Australian | `en-AU-NatashaNeural` |
 | Neerja (female) | Indian | `en-IN-NeerjaNeural` |
 
-In a slash command you can use the first name (`voice=emma`) or the full name.
+Use the first name (`voice=emma`) or the full name. You can always render the same audiobook or video again in another voice.
 
 #### Finding more voices
 
@@ -204,22 +243,31 @@ Exam logistics (question count, duration, domain weights, price, version) change
 ```
 cert-study-kit/                   the skill (this inner folder is what you install)
 ├── SKILL.md                      instructions Claude follows
-├── assets/practice-test.html     template for the interactive practice test
+├── assets/
+│   ├── practice-test.html        template for the quiz
+│   └── themes/                   colours for the video: default, servicenow, claude
 ├── references/
-│   ├── question-bank-format.md   layout the practice test reads
+│   ├── question-bank-format.md   layout the quiz and the video read
+│   ├── question-writing.md       rules for writing a bank
+│   ├── video.md                  how a question video is built
+│   ├── video-example/            small complete example
 │   └── servicenow.md             exam body profile, the worked example
 └── scripts/
-    ├── build_test.mjs            question bank to practice test
+    ├── build_test.mjs            question bank to quiz
+    ├── build_video.py            question bank to video
+    ├── video_engine.py           drawing, measuring, voice and sync
+    ├── voices.py                 first names for voices
     └── make_audio.py             script-to-MP3 renderer
+docs/                             images for this page
 ```
 
 ## Adding your own exam body
 
-A profile is optional, but it saves research time for an exam body you return to. Copy `references/servicenow.md`, fill in the exam codes, the official sources, the logistics and the acronyms the voice gets wrong, and save it as `references/<exam-body>.md`. Pull requests with new profiles are welcome.
+A profile is optional, but it saves research time for an exam body you return to. Copy `references/servicenow.md`, fill in the exam codes, the official sources, the logistics and the acronyms the voice gets wrong, and save it as `references/<exam-body>.md`. A look for the video is a small colour file in `assets/themes/`: no logos or copied icons. Pull requests with new profiles and looks are welcome.
 
 ## Disclaimer
 
-This is an independent community project. It is not affiliated with, endorsed by or sponsored by Anthropic, Microsoft, ServiceNow or any exam body named here. Certification and product names are trademarks of their respective owners. `edge-tts` is a third-party library that uses Microsoft Edge's online read-aloud service; check that your use of the generated audio fits that service's terms.
+This is an independent community project. It is not affiliated with, endorsed by or sponsored by Anthropic, Microsoft, ServiceNow or any exam body named here. Screens in the videos are simplified drawings made for teaching. Certification and product names are trademarks of their respective owners. `edge-tts` is a third-party library that uses Microsoft Edge's online read-aloud service; check that your use of the generated audio fits that service's terms.
 
 ## License
 

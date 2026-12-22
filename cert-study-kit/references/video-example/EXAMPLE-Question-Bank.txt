@@ -1,0 +1,39 @@
+EXAMPLE practice test
+
+Domain	Weight
+Application Automation	20%
+Working with External Data	10%
+
+Application Automation
+1. An equipment owner must approve each new loan request. The process then waits until the item is collected and sends a confirmation. Other processes need the same confirmation steps. What should the developer build?
+A. An after business rule that creates the approval and loops until the owner has answered
+B. A flow with a record trigger, an approval action, a wait step and a confirmation subflow
+C. A before business rule that calls one script include holding the approval, wait and confirmation
+D. A client script that asks the owner to approve and then sends the confirmation
+
+2. Every night, a loan app must set loans to Overdue when their due date has passed. The script is ready, but nobody opens or saves these records at night. What should the developer create to run it?
+A. An after business rule on the Loan table that runs the script when a loan is updated
+B. A script action that runs the script as soon as an event for the loan is fired
+C. A scheduled job that runs the script daily at a set time and updates the loans
+D. A fix script that is part of the application and runs after it is installed
+
+
+Working with External Data
+3. A facilities app imports a supplier's laptop file every week. After three weeks, each laptop appears three times in the target table. Serial numbers are unique. Which change makes known laptops update and new ones insert?
+A. Empty the target table before each weekly load so the file always starts from zero
+B. Clear old rows from the import set table before each load so none are left over
+C. Set coalesce on the field map that fills the serial number in the transform map
+D. Add a second transform map so that new and known laptops are loaded separately
+
+4. A loan app must get exchange rates from an external REST service. Today a business rule contains the web address and password. The team wants both kept out of scripts, and a way to test the call. What should they do?
+A. Move the address and password to a script include that all other scripts call
+B. Create a REST Message record and call it with sn_ws.RESTMessageV2
+C. Create a Scripted REST API in the app and let the rates service sign in to it
+D. Import the rates with a transform script that contains the address and login
+
+
+Answer key and explanations
+1. B — A flow has approval and wait steps built in, and a subflow makes the confirmation reusable. A business rule runs around a database operation. A flow action can wait for a person.
+2. C — A scheduled job runs at a set time, with no record change needed. It needs a record operation, and at night nothing happens to these loans.
+3. C — Coalesce on serial number: a match updates the record, no match inserts one. Staging cleanup does not compare rows with the target table, so duplicates continue.
+4. B — The record holds endpoint and authentication, and can be tested. The script calls it by name. A script include is still a script: the password is only moved, not taken out.

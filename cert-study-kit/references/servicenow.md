@@ -9,7 +9,7 @@ Worked example of a profile. Read it for any ServiceNow exam, then verify what i
 ## Sources, in order of trust
 
 1. The exam's own page and exam specification (blueprint) on ServiceNow University, formerly Now Learning (learning.servicenow.com).
-2. Product documentation: docs.servicenow.com.
+2. Product documentation: www.servicenow.com/docs. The same pages are published as Markdown at https://github.com/ServiceNow/ServiceNowDocs, one branch per release (`zurich`, `australia`, ...). When you can clone, take the branch of the exam's release (`git clone --depth 1 --single-branch -b <release> ...`) and search it locally: the site itself often cannot be read by tools. Each file's front matter has the `canonical_url` to cite (remove the backslashes).
 3. servicenow.com, the developer site and release notes.
 4. ServiceNow Community, for clarification only.
 
@@ -37,3 +37,7 @@ State models, roles, tables, system properties and orders of operation. Spend th
 ## Resources to list in the guide
 
 The official course on ServiceNow University, the exam specification page, product documentation, release notes, the developer site, a personal developer instance for hands-on practice, and the Community.
+
+## Question video
+
+Use `"theme": "servicenow"`. Show record forms, list views with a breadcrumb filter, the navigator, flows in Workflow Studio, tables on a schema map and script fields, with record numbers and scoped names (`LOAN0001021`, `x_acme_loan_asset`). `video-example/` is made this way.

@@ -1,5 +1,7 @@
 # Question bank format: full rules
 
+The same file feeds the interactive quiz and the question video. For writing a new bank, see `question-writing.md`.
+
 The parser lives in `assets/practice-test.html` (function `parseBank`). These are its rules.
 
 ## Title
@@ -54,4 +56,4 @@ Any question whose key has more than one letter is a multi-answer question (chec
 | key as a table (`7 | B | why`) | `7. B — why` |
 | correct option marked with `*` or bold | remove the mark; add `n. <letter>` to the key |
 
-Keep the wording of questions, options and explanations unchanged. Never add an answer the source doesn't give.
+Keep the wording of questions, options and explanations unchanged. In a supplied bank, never add an answer the source doesn't give.

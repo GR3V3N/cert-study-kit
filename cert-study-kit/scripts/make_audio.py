@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render a narration script to one MP3 with edge-tts.
 
-Usage:  TTS_VOICE=<voice> python3 make_audio.py script.txt out.mp3 [seconds budget]
+Usage:  TTS_VOICE=<first name or full voice name> python3 make_audio.py script.txt out.mp3 [seconds budget]
 
 Splits on "Part <n>." boundaries and ~450-word chunks, renders three chunks at a
 time with retries, checks each chunk's duration against its word count, and joins
@@ -10,11 +10,12 @@ prints DONE. Needs: pip install edge-tts, plus ffmpeg/ffprobe on PATH.
 """
 import asyncio, os, sys, time, subprocess, re
 import edge_tts
+from voices import full_name
 
 SRC, OUTMP3 = sys.argv[1], sys.argv[2]
 budget = float(sys.argv[3]) if len(sys.argv) > 3 else 1500
 CH = OUTMP3 + ".chunks"
-VOICE, RATE, MAXW = os.environ.get("TTS_VOICE", "en-US-AndrewMultilingualNeural"), "+4%", 450
+VOICE, RATE, MAXW = full_name(os.environ.get("TTS_VOICE", "andrew")), "+4%", 450
 start = time.time()
 os.makedirs(CH, exist_ok=True)
 
